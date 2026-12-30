@@ -7,3 +7,5 @@ gpui-kit.d.ts
 jsconfig.json
 */helper/helper
 _site/
+session-*.md
+props-probe/
