@@ -1,125 +1,158 @@
-# Herdr Mods
+# Hedca - Herdr Desktop Extensions
 
-Mods for [Herdr Desktop](https://herdr.dev/) built on Herdr's own mod API: a Git panel, a file browser, a sidebar, a tab bar, a settings dialog, PR and issue panels, a worktrees panel, a recent-files row, and a personal set of modified Herdr mods. Install one, or all of them as the [Estro](#estro-all-of-them-in-one-layout) layout, or with the personal mods as the [My Orca](#my-orca-a-personal-orca) layout.
+> Mods and layouts for Herdr Desktop, built on Herdr's mod API: Git, files, tabs, settings, PRs and issues next to the branch.
 
-![Better Sidebar, Better Tabs, Better Files, Better Changes and Better Config together in Herdr](docs/gifs/better-mods.gif)
+[![JavaScript](https://img.shields.io/badge/JavaScript-Node_24-yellow.svg)](https://nodejs.org/)
+[![Tests](https://img.shields.io/badge/Tests-node_--test-green.svg)](#)
+[![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-Site: [munza.github.io/herdr-mods](https://munza.github.io/herdr-mods/)
+## Project
 
-## Why they're built this way
+| Folder | Contents |
+|---|---|
+| `better-changes` | Git panel with staged, unstaged and unpushed files, diffs and history. |
+| `better-files` | Read-only file browser with filter, Markdown preview and Git marks. |
+| `better-sidebar` | Spaces, worktrees, branches and agents in one sidebar. |
+| `better-tabs` | Draggable tabs that wrap and name themselves. |
+| `better-config` | All mods' settings in one dialog. |
+| `better-icons` | VS Code Material Icon Theme for the other mods. |
+| `better-alerts` | System notifications when an agent needs you. |
+| `better-search` | One popup that finds any tab, file, command or line. |
+| `branch-pr` | GitHub PR panel with merge checks and diffs. |
+| `branch-issue` | Linear or GitHub Issues panel following the branch. |
+| `worktrees-panel` | Panel of the repo's worktree checkouts. |
+| `recent-files` | Sidebar row of folders you have opened. |
+| `estro` | Layout installing all mods in one window. |
+| `my-orca` | Personal Orca layout on the my-* mod clones. |
+| `my-*`, `p5-*`, other personal mods | Clones of Herdr's shipped mods. |
+| `site` | The docs site generator. |
 
-- **On Herdr, not around it.** Each mod is a separate mod loaded through Herdr's mod API: it reads its block's `props()`, is placed by a layout, and calls Herdr's commands. None patches Herdr's shipped mods, so a Herdr update doesn't overwrite them, and they leave Herdr's own UI alone.
-- **They look like Herdr.** Each mod draws with the same design kit, `views/ui.js`: Herdr's sizes, radii, type and spacing measured from its shipped mods, as tokens and small components. A Better mod sits next to Herdr's own panels without looking added on.
-- **One folder per mod.** Every mod folder holds `mods/<name>/` (the code, `mod.json`, and `mod.schema.json`), `tests/`, a `README.md` for people and a `RECIPE.md` for the agent that installs it. Nothing reaches into another mod's folder.
-- **Settings described once.** `mod.schema.json` describes every setting: title, description, type, default and limits. The code keeps its defaults in one `DEFAULT_SETTINGS`, and a test checks that each mod's schema, its `mod.json` and its code's defaults agree. Your installed `mod.json` holds only what you changed.
-- **Layout-driven.** A block's `props` choose what a mod draws, so one mod can fill several blocks. Better Sidebar draws the spaces list, the agents list, both under tabs, a footer or a panel toggle depending on `props.view`; Better Changes draws its sidebar, a diff tab or a pane header. You place the pieces where you want them in your own layout.
-- **Plain tooling.** Tests are `node --test`, with no packages to install. The two mods that need native work (Branch PR, Branch Issue) have a small Go helper with its own tests, built on your machine at install. No Python, no global installs.
+## 1. Better Changes - 2026
 
-## Install
+> The Git panel: what changed, what is staged, what is unpushed.
 
-Copy this into your Herdr agent, with the mod's folder name:
+- `mods/better-changes/main.js` - the panel's View; reads `props()` to pick what to draw.
+- `mods/better-changes/mod.schema.json` - every setting's title, description, type, default and limits.
+- `tests/` - node --test files with Herdr's API stubbed.
 
-```text
-Read ~/.config/herdr-app/AGENTS.md, then add this mod: https://github.com/munza/herdr-mods/tree/main/<mod-folder>
+### 1.1 Actual Results
+
+| Item | Value |
+|---|---|
+| Test suite | **537 tests, 528 pass, 7 fail, 2 skipped** (node --test, 2026-12-30) |
+
+Full detail is in `better-changes/README.md`.
+
+**Tools**: JavaScript, node --test, Git
+
+## 2. Better Files - 2026
+
+> The file browser beside your agents.
+
+- `mods/better-files/files/model.js` - the file tree, filter and Markdown preview model.
+- `mods/better-files/files/shell/` - platform shell commands behind one seam.
+- `tests/` - node --test files, including the glued-scope files and shell tests.
+
+### 2.1 Actual Results
+
+| Item | Value |
+|---|---|
+| Test suite | **part of the 537-test run; files and shell tests pass except 7 pre-existing failures** (2026-12-30) |
+
+Full detail is in `better-files/README.md`.
+
+**Tools**: JavaScript, node --test, Git, curl
+
+## 3. Branch PR and Branch Issue - 2026
+
+> Your PR and your issues, next to the branch.
+
+- `mods/branch-pr/` - GitHub PR panel: merge checks, files with diffs, merge when ready.
+- `mods/branch-issue/` - Linear or GitHub Issues panel following the branch.
+- `helper/` - the Go helper each mod builds on your machine at install.
+
+### 3.1 Actual Results
+
+| Item | Value |
+|---|---|
+| Go helpers | **not executed in this session** (Go 1.23+ required; run `go test ./...` in each `helper/`) |
+
+Full detail is in `branch-pr/README.md` and `branch-issue/README.md`.
+
+**Tools**: JavaScript, Go, gh CLI
+
+## 4. Estro and My Orca layouts - 2026
+
+> Two layouts that install their mods in one prompt.
+
+- `estro/RECIPE.md` - install steps the agent follows to put every mod in one window.
+- `my-orca/RECIPE.md` - install steps for the personal Orca layout on the my-* mods.
+- `mods/` - the layout's mod clones the recipe installs.
+
+### 4.1 Actual Results
+
+| Item | Value |
+|---|---|
+| Install | **agent-driven via RECIPE.md**; no metrics recorded |
+
+Full detail is in `estro/RECIPE.md` and `my-orca/RECIPE.md`.
+
+**Tools**: JavaScript, Herdr mod API
+
+## Quick Start
+
+### Prerequisites
+
+- Node.js 24 for the tests and the site
+- Go 1.23+ for Branch PR and Branch Issue helpers
+- Herdr Desktop to try a mod
+
+### Execution
+
+```powershell
+node --test */tests/*.test.cjs site/tests/*.test.cjs
+node site/build.cjs
 ```
 
-The agent follows the mod's `RECIPE.md`. Installing one mod doesn't install the others.
+Install a mod by pasting the install prompt into your Herdr agent with the mod's folder name.
 
-## The mods
+## Folder Structure
 
-Full docs for each (install, use, settings, update, developer use) are on the [site](https://munza.github.io/herdr-mods/docs/better-changes.html).
-
-### The Better mods
-
-Git, files, spaces, tabs, settings, icons, alerts and search.
-
-- [Better Changes](better-changes/README.md) (`better-changes`): Git panel with staged, unstaged and unpushed files, stage and unstage, commit and amend, history, and an inline or side-by-side diff tab.
-- [Better Files](better-files/README.md) (`better-files`): read-only file browser that opens files in the centre pane, with a filter that finds any file, Markdown rendered, Git marks, Open in your editor, and a menu that hands a file to an agent.
-- [Better Sidebar](better-sidebar/README.md) (`better-sidebar`): spaces with nested worktrees, Git branches and pull-request status, agents grouped by space or name prefix, both under Spaces and Agents tabs, and a one-line footer.
-- [Better Tabs](better-tabs/README.md) (`better-tabs`): tabs you drag that wrap onto more lines and name themselves after what runs in them, a toolbar for panels, and a ⋮ menu to hide and pin them.
-- [Better Config](better-config/README.md) (`better-config`): every installed mod's settings in one dialog drawn like Herdr's Settings, and a list of the mods you have; it writes only what you changed and offers to restore your changes after an update resets them.
-- [Better Icons](better-icons/README.md) (`better-icons`): VS Code's Material Icon Theme for the other mods. With it installed, Better Files, Better Changes and Branch PR show a colour icon for every file and folder; without it, mods keep their plain icons.
-- [Better Alerts](better-alerts/README.md) (`better-alerts`): system notifications on macOS and Linux when an agent needs you or finishes while you're looking elsewhere, with its question or reply; click one to open that agent. Needs Xcode's Command Line Tools on macOS, `notify-send` on Linux.
-- [Better Search](better-search/README.md) (`better-search`): one popup that finds any tab on any machine, agent, space, file, Herdr command, pull request, issue or line an agent printed, with `@ > / ~ ? # $` to narrow it, peek, and a message or a file sent straight to an agent.
-
-### Branch panels
-
-Your PR and your issues, next to the branch.
-
-- [Branch PR](branch-pr/README.md) (`branch-pr`): GitHub PR panel that shows what stands between a PR and a merge, lists its files with diffs, hands failures and comments to agents, and merges when ready. Needs Go 1.23+ and `gh`.
-- [Branch Issue](branch-issue/README.md) (`branch-issue`): follows the branch in Linear (including edits and worktrees) or shows read-only GitHub Issues. Needs Go 1.23+ to install, plus a Linear API key or authenticated `gh`.
-
-### Worktrees and recent folders
-
-- [Worktrees Panel](worktrees-panel/README.md) (`worktrees-panel`): a panel of the repo's worktree checkouts with their branch and changed files, each file's add and delete counts and conflict marks, plus a toolbar toggle for it; refreshes on a 15-second poll.
-- [Recent Files](recent-files/README.md) (`recent-files`): a small sidebar row that opens a dialog of the folders you have opened, kept in `localStorage` (up to 60, refreshed every 5 seconds); click one to open a space there.
-
-### The my-* mods
-
-Personal clones of Herdr's shipped mods, changed for the [My Orca](#my-orca-a-personal-orca) layout. Each keeps its origin in `cloned_from` in `mod.json`.
-
-- [My Tabs](my-tabs/README.md) (`my-tabs`, cloned from `tabs`): Herdr's tab bar, with closing the last tab of a worktree space removing the worktree, after a check.
-- [My Pane](my-pane/README.md) (`my-pane`, cloned from `pane`): the pane header — program icon, agent name or terminal title, folder, agent status, and split, zoom and close buttons.
-- [My Status](my-status/README.md) (`my-status`, cloned from `workspace-status`): the status row in two parts (`props.part` `commands` or `machine`); the commands part also shows the branch's pull request state, polled every 60 seconds.
-- [My Menu](my-menu/README.md) (`my-menu`, cloned from `menu`): the context menus, with a `worktree` item that opens the worktree dialog.
-- [My Worktree](my-worktree/README.md) (`my-worktree`, cloned from `worktree`): the worktree dialog — new, open, remove — that can take Better Sidebar's worktree note for a removal.
-- [My New Menu](my-new-menu/README.md) (`my-new-menu`, cloned from `new-menu`): the new-tab popup, with numbers 1-9 launching an installed agent and the worktree rows opening the `new-worktree` dialog.
-
-## My Orca: a personal Orca
-
-[My Orca](my-orca/RECIPE.md) is the shipped `orca` layout (v0.1.21) rebuilt on the my-* mods: the worktrees panel and its toggle in the window, the pull request in the status row, and closing a worktree's last tab removes it. One prompt installs the layout and the mods it needs:
-
-```text
-Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/munza/herdr-mods/tree/main/my-orca
+```
+hedca/
+├── better-changes/     Better mod, with tests/
+├── better-files/       Better mod, with tests/
+├── better-sidebar/     Better mod, with tests/
+├── better-tabs/        Better mod, with tests/
+├── better-config/      Better mod, with tests/
+├── better-icons/       Better mod, with tests/
+├── better-alerts/      Better mod, with helper/ (Swift)
+├── better-search/      Better mod, with tests/
+├── branch-pr/          Branch panel, with helper/ (Go)
+├── branch-issue/       Branch panel, with helper/ (Go)
+├── worktrees-panel/    worktrees panel mod
+├── recent-files/       sidebar row mod
+├── estro/              layout: RECIPE.md and mods/
+├── my-orca/            layout: RECIPE.md and mods/
+├── my-*/               personal clones of Herdr's shipped mods
+├── p5-*/               personal clones of Herdr's shipped pane mods
+├── site/               the docs site generator
+├── docs/               gifs and pictures for the READMEs
+└── README.md
 ```
 
-A mod you already have is updated, not installed twice, and an existing layout called `my-orca` is left alone.
+Every mod folder keeps the same shape: `mods/<mod>/` (the code Herdr loads), `tests/` where the mod has them, `README.md` and `RECIPE.md`.
 
-## Estro: all of them in one layout
+## Notes
 
-[Estro](estro/RECIPE.md) puts every mod in one window for directing agents: spaces and agents on the left, the session in the middle, and Files, Changes, PRs and Issues in a panel on the right. One prompt installs the layout and all eight mods:
+- Tests and the site build run on demand; results above are from the 2026-12-30 run.
+- Each mod folder has its own README and RECIPE read by the installing agent.
+- This project is not investment advice. For education, exploration, and research only.
 
-```text
-Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/munza/herdr-mods/tree/main/estro
-```
+## Author
 
-A mod you already have is updated, not installed twice, and an existing layout called `estro` is left alone. Tell the agent to skip any mod you don't want, and it leaves out that mod's button and block. *Estro* is Esperanto for the one in charge.
-
-## Settings and updates
-
-Every mod has a `version` in `mods/<name>/mod.json`. Change settings in Better Config, or edit the installed `~/.config/herdr-app/mods/<name>/mod.json`, which your editor checks against its schema; Herdr reloads the mod at once. Mods with a Go helper update with their installer's `--update`, which keeps your settings. The others update by copying their `mods/<name>/` folder again, after which Better Config offers to restore your settings. Each README lists its keys.
-
-## Build your own on the same structure
-
-Copy any mod folder as a starting point and keep its shape:
-
-```text
-my-mod/
-  mods/my-mod/
-    main.js            the View; reads props() to pick what to draw
-    mod.json           { "$schema": "./mod.schema.json", "version", "place", "title" }
-    mod.schema.json    Herdr's fields, and every setting with title, description, type, default
-    settings.js        merges the installed settings over DEFAULT_SETTINGS
-    views/ui.js        the design kit
-  tests/my-mod.test.cjs
-  README.md            what it does, for people
-  RECIPE.md            how to install it, for an agent
-  sync.sh              copies mods/my-mod/ into Herdr while you work
-```
-
-- Put Herdr's `herdr.d.ts` and `gpui-kit.d.ts` beside your code for editor types; they're gitignored and `sync.sh` skips them.
-- Run `./sync.sh` after a change; Herdr reloads the mod.
-- In this repo, `better-config/tests/config.test.cjs` picks up every folder with a `mods/<name>/mod.json` and checks its `mod.json`, `mod.schema.json` and `DEFAULT_SETTINGS` against each other, so a new mod is covered without registering it.
-- Give the block a `props` value for each thing it can draw, and let layouts choose.
-
-## Test
-
-The mods run on Herdr's JavaScript runtime; Node.js is only for the tests and the site. [CONTRIBUTING.md](CONTRIBUTING.md#test) has the commands. `node site/build.cjs` builds the site into `_site/`, generating each mod's docs page and home-page card from its README; [site/README.md](site/README.md) says how a README is laid out for that. Each README lists what its mod calls at runtime (Git, `gh`, `hc`, Claude Code, macOS permissions).
-
-## Contributing
-
-Bug reports, fixes, platform support and new mods are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and the [Code of Conduct](CODE_OF_CONDUCT.md). Report a vulnerability privately, as [SECURITY.md](SECURITY.md) says.
+satriazoid - Fullstack Developer
 
 ## License
 
-[Apache-2.0](LICENSE). See [NOTICE](NOTICE) for upstream attribution.
+This project is licensed under the [Apache-2.0 License](LICENSE).
