@@ -90,7 +90,7 @@
           "properties": {
             "files": {
               "title": "Files shown",
-              "description": "The most files a list shows.",
+              "description": "The most files a list reads.",
               "type": "integer",
               "minimum": 1,
               "x-step": 100,

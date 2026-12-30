@@ -75,6 +75,8 @@ A branch that was never pushed compares with `origin/HEAD`. With no remote to co
 
 ### Limits
 
+A list draws at most 60 files at once, so a large group cannot stall the panel. A group's badge still counts every file, and a line under the list says when files were left undrawn.
+
 Stage all and Unstage all apply past the file limit. Side by side pairs adjacent removed and added lines by position, not by similarity. A rename shows as a deletion and an addition. Commit links are for GitHub remotes named `origin`. A branch pushed without an upstream still compares with `origin/HEAD`.
 
 Colors show additions and removals, not whether a person or an agent wrote the lines.
@@ -86,7 +88,7 @@ Colors show additions and removals, not whether a person or an agent wrote the l
 | Key | Default | What it does |
 | --- | --- | --- |
 | `refresh.status` | `10s` | How often Git is read for changes. |
-| `limits.files` | `1000` | The most files a list shows. |
+| `limits.files` | `1000` | The most files a list reads. |
 | `limits.diff_lines` | `1500` | The most lines a diff shows, Full file included. |
 | `limits.line_length` | `4000` | Longer lines in a diff are cut here. |
 | `limits.commits_per_page` | `50` | How many commits load at a time. |
