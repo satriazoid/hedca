@@ -19,6 +19,7 @@ import {
 const KEY = "recent-files";
 const MAX = 60;
 const FOLD = "sidebar-nav.folded";
+const NAV_PX = 108;
 
 function load() {
   try {
@@ -128,7 +129,10 @@ export default class RecentFiles extends View {
             .role("button")
             .accessibility_label("Show the nav rows")
             .tooltip("Show the nav rows")
-            .on_click(() => setShared(FOLD, false))
+            .on_click(() => {
+              setShared(FOLD, false);
+              run("layout.resize", { id: "sidebar-nav", px: NAV_PX });
+            })
             .child(svg("mods/recent-files/chevron-up.svg").size(14).flex_none()),
         );
     }
@@ -181,6 +185,7 @@ export default class RecentFiles extends View {
               .on_click((_e, cx) => {
                 cx.stop_propagation();
                 setShared(FOLD, true);
+                run("layout.resize", { id: "sidebar-nav", px: 0 });
               })
               .child(svg("mods/recent-files/chevron-down.svg").size(13).flex_none()),
           ),
