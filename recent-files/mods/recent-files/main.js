@@ -133,7 +133,7 @@ export default class RecentFiles extends View {
               setShared(FOLD, false);
               run("layout.resize", { id: "sidebar-nav", px: NAV_PX });
             })
-            .child(svg("mods/recent-files/chevron-up.svg").size(14).flex_none()),
+            .child(svg("mods/recent-files/chevron-down.svg").size(14).flex_none()),
         );
     }
     return h_flex()
@@ -187,7 +187,7 @@ export default class RecentFiles extends View {
                 setShared(FOLD, true);
                 run("layout.resize", { id: "sidebar-nav", px: 0 });
               })
-              .child(svg("mods/recent-files/chevron-down.svg").size(13).flex_none()),
+              .child(svg("mods/recent-files/chevron-up.svg").size(13).flex_none()),
           ),
       );
   }
