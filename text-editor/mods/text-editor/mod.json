@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "overlay": { "width": 900, "height": 640 },
+  "palette": [
+    {
+      "title": "Text editor",
+      "command": "mod.open",
+      "args": { "name": "text-editor" },
+      "words": "edit file write save open"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Theme Studio",
+  "overlay": { "width": 820, "height": 640 },
+  "palette": [
+    { "title": "Theme Studio", "command": "mod.open", "args": { "name": "theme-studio" }, "words": "theme color palette" }
+  ]
+}
