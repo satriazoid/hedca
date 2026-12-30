@@ -129,7 +129,7 @@ export default class RecentFiles extends View {
             .accessibility_label("Show the nav rows")
             .tooltip("Show the nav rows")
             .on_click(() => setShared(FOLD, false))
-            .child(svg("mods/recent-files/chevron-down.svg").size(14).flex_none()),
+            .child(svg("mods/recent-files/chevron-up.svg").size(14).flex_none()),
         );
     }
     return h_flex()
@@ -182,7 +182,7 @@ export default class RecentFiles extends View {
                 cx.stop_propagation();
                 setShared(FOLD, true);
               })
-              .child(svg("mods/recent-files/chevron-up.svg").size(13).flex_none()),
+              .child(svg("mods/recent-files/chevron-down.svg").size(13).flex_none()),
           ),
       );
   }
