@@ -22,6 +22,26 @@
           "window_drag": true
         },
         {
+          "id": "sidebar-nav",
+          "type": "block",
+          "content": {
+            "mod": "sidebar-nav"
+          },
+          "size": {
+            "px": 108
+          }
+        },
+        {
+          "id": "recent-files",
+          "type": "block",
+          "size": {
+            "px": 34
+          },
+          "content": {
+            "mod": "recent-files"
+          }
+        },
+        {
           "id": "sidebar-lists",
           "type": "block",
           "content": {
@@ -61,9 +81,6 @@
         {
           "id": "tabs-row",
           "type": "row",
-          "size": {
-            "px": 42
-          },
           "children": [
             {
               "id": "tabs",
@@ -79,7 +96,7 @@
                     {
                       "id": "files",
                       "label": "Files",
-                      "icon": "file",
+                      "icon": "mods/files/file.svg",
                       "group": "panels",
                       "action": {
                         "type": "panel",
@@ -91,7 +108,7 @@
                     {
                       "id": "changes",
                       "label": "Changes",
-                      "icon": "changes",
+                      "icon": "mods/changes/changes.svg",
                       "group": "panels",
                       "action": {
                         "type": "panel",
@@ -123,6 +140,18 @@
                         "stack": "panel-body",
                         "target": "linear-issues"
                       }
+                    },
+                    {
+                      "id": "worktrees",
+                      "label": "Worktrees",
+                      "icon": "mods/new-worktree/icons/git-branch.svg",
+                      "group": "panels",
+                      "action": {
+                        "type": "panel",
+                        "container": "panel",
+                        "stack": "panel-body",
+                        "target": "worktrees"
+                      }
                     }
                   ]
                 }
@@ -135,17 +164,35 @@
             {
               "id": "panel-toggle",
               "type": "block",
-              "size": {
-                "px": 36
-              },
               "content": {
                 "mod": "better-sidebar",
                 "props": {
                   "view": "panel-toggle"
                 }
+              },
+              "size": {
+                "px": 36
               }
+            },
+            {
+              "id": "actions",
+              "type": "block",
+              "content": {
+                "mod": "t3-actions",
+                "props": {
+                  "block": "actions"
+                }
+              },
+              "size": {
+                "px": 108
+              },
+              "background": "chrome",
+              "window_drag": true
             }
-          ]
+          ],
+          "size": {
+            "px": 42
+          }
         },
         {
           "id": "work-body",
@@ -192,7 +239,7 @@
                       "id": "files",
                       "type": "block",
                       "content": {
-                        "mod": "better-files"
+                        "mod": "files-open-with"
                       }
                     },
                     {
@@ -214,6 +261,13 @@
                       "type": "block",
                       "content": {
                         "mod": "branch-issue"
+                      }
+                    },
+                    {
+                      "id": "worktrees",
+                      "type": "block",
+                      "content": {
+                        "mod": "worktrees-panel"
                       }
                     }
                   ],
@@ -245,6 +299,10 @@
     }
   ],
   "background": "canvas",
+  "theme": {
+    "light": "estro-light",
+    "dark": "graphite"
+  },
   "terminal_padding": [
     14,
     12

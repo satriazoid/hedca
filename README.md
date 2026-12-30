@@ -1,6 +1,6 @@
 # Herdr Mods
 
-Mods for [Herdr Desktop](https://herdr.dev/) built on Herdr's own mod API: a Git panel, a file browser, a sidebar, a tab bar, a settings dialog, and PR and issue panels. Install one, or all of them as the [Estro](#estro-all-of-them-in-one-layout) layout.
+Mods for [Herdr Desktop](https://herdr.dev/) built on Herdr's own mod API: a Git panel, a file browser, a sidebar, a tab bar, a settings dialog, PR and issue panels, a worktrees panel, a recent-files row, and a personal set of modified Herdr mods. Install one, or all of them as the [Estro](#estro-all-of-them-in-one-layout) layout, or with the personal mods as the [My Orca](#my-orca-a-personal-orca) layout.
 
 ![Better Sidebar, Better Tabs, Better Files, Better Changes and Better Config together in Herdr](docs/gifs/better-mods.gif)
 
@@ -48,6 +48,32 @@ Your PR and your issues, next to the branch.
 
 - [Branch PR](branch-pr/README.md) (`branch-pr`): GitHub PR panel that shows what stands between a PR and a merge, lists its files with diffs, hands failures and comments to agents, and merges when ready. Needs Go 1.23+ and `gh`.
 - [Branch Issue](branch-issue/README.md) (`branch-issue`): follows the branch in Linear (including edits and worktrees) or shows read-only GitHub Issues. Needs Go 1.23+ to install, plus a Linear API key or authenticated `gh`.
+
+### Worktrees and recent folders
+
+- [Worktrees Panel](worktrees-panel/README.md) (`worktrees-panel`): a panel of the repo's worktree checkouts with their branch and changed files, each file's add and delete counts and conflict marks, plus a toolbar toggle for it; refreshes on a 15-second poll.
+- [Recent Files](recent-files/README.md) (`recent-files`): a small sidebar row that opens a dialog of the folders you have opened, kept in `localStorage` (up to 60, refreshed every 5 seconds); click one to open a space there.
+
+### The my-* mods
+
+Personal clones of Herdr's shipped mods, changed for the [My Orca](#my-orca-a-personal-orca) layout. Each keeps its origin in `cloned_from` in `mod.json`.
+
+- [My Tabs](my-tabs/README.md) (`my-tabs`, cloned from `tabs`): Herdr's tab bar, with closing the last tab of a worktree space removing the worktree, after a check.
+- [My Pane](my-pane/README.md) (`my-pane`, cloned from `pane`): the pane header — program icon, agent name or terminal title, folder, agent status, and split, zoom and close buttons.
+- [My Status](my-status/README.md) (`my-status`, cloned from `workspace-status`): the status row in two parts (`props.part` `commands` or `machine`); the commands part also shows the branch's pull request state, polled every 60 seconds.
+- [My Menu](my-menu/README.md) (`my-menu`, cloned from `menu`): the context menus, with a `worktree` item that opens the worktree dialog.
+- [My Worktree](my-worktree/README.md) (`my-worktree`, cloned from `worktree`): the worktree dialog — new, open, remove — that can take Better Sidebar's worktree note for a removal.
+- [My New Menu](my-new-menu/README.md) (`my-new-menu`, cloned from `new-menu`): the new-tab popup, with numbers 1-9 launching an installed agent and the worktree rows opening the `new-worktree` dialog.
+
+## My Orca: a personal Orca
+
+[My Orca](my-orca/RECIPE.md) is the shipped `orca` layout (v0.1.21) rebuilt on the my-* mods: the worktrees panel and its toggle in the window, the pull request in the status row, and closing a worktree's last tab removes it. One prompt installs the layout and the mods it needs:
+
+```text
+Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/munza/herdr-mods/tree/main/my-orca
+```
+
+A mod you already have is updated, not installed twice, and an existing layout called `my-orca` is left alone.
 
 ## Estro: all of them in one layout
 

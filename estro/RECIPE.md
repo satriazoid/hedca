@@ -47,6 +47,8 @@ Built and tested against Herdr 0.1.16.
 
 `layouts/estro.json`, with `cloned_from` Herdr's `main`, and `mods/`, a one-line pointer for each of `better-files`, `better-sidebar`, `better-tabs`, `better-changes`, `better-config`, `better-search`, `branch-pr` and `branch-issue`. `workspace-chrome` and `workspace-status` ship with Herdr. Each mod's own `RECIPE.md` in [munza/herdr-mods](https://github.com/munza/herdr-mods) is the brief for that mod.
 
+`themes/` holds the two Estro palettes, `estro-light.json` and `estro-dark.json`, each in file form — `background`, `foreground`, `selection`, `cursor`, the 16 `ansi` colors, and the named `colors`. The light one is a milky white (`#faf9f5`) with `#141413` text and a `#d97757` accent; the dark one is the built-in graphite palette. The layout's `theme` block points its light side at `estro-light`.
+
 ## Watch out
 
 Never overwrite a mod or layout already there under the same name. The panel is 368px because the mods are drawn for that width.
