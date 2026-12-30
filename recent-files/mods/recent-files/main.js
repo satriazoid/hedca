@@ -12,10 +12,13 @@ import {
   appHome,
   openOverlay,
   props,
+  shared,
+  setShared,
 } from "herdr";
 
 const KEY = "recent-files";
 const MAX = 60;
+const FOLD = "sidebar-nav.folded";
 
 function load() {
   try {
@@ -103,6 +106,32 @@ export default class RecentFiles extends View {
 
   renderSidebar(t) {
     const collapsed = this.sidebarWidth() < 160;
+    if (shared(FOLD) === true) {
+      return h_flex()
+        .id("recent-files")
+        .size_full()
+        .flex_none()
+        .px(8)
+        .bg(t.chrome)
+        .child(
+          h_flex()
+            .id("recent-unfold")
+            .h(22)
+            .w_full()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .rounded(7)
+            .cursor_pointer()
+            .text_color(t.muted)
+            .hover((s) => s.bg(t.hover).text_color(t.foreground))
+            .role("button")
+            .accessibility_label("Show the nav rows")
+            .tooltip("Show the nav rows")
+            .on_click(() => setShared(FOLD, false))
+            .child(svg("mods/recent-files/chevron-down.svg").size(14).flex_none()),
+        );
+    }
     return h_flex()
       .id("recent-files")
       .size_full()
@@ -137,6 +166,23 @@ export default class RecentFiles extends View {
           .child(svg("mods/recent-files/clock.svg").size(16).flex_none().text_color(t.accent))
           .when(!collapsed, (el) =>
             el.child(div().flex_1().min_w(0).truncate().text_size(13).child("Recent")),
+          )
+          .child(
+            div()
+              .id("recent-fold")
+              .flex_none()
+              .p(2)
+              .rounded(5)
+              .cursor_pointer()
+              .hover((s) => s.bg(t.selected))
+              .role("button")
+              .accessibility_label("Hide the nav rows")
+              .tooltip("Hide the nav rows")
+              .on_click((_e, cx) => {
+                cx.stop_propagation();
+                setShared(FOLD, true);
+              })
+              .child(svg("mods/recent-files/chevron-up.svg").size(13).flex_none()),
           ),
       );
   }
