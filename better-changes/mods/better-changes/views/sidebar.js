@@ -36,6 +36,10 @@ const LAYOUTS = [
   { id: "inline", label: "Inline", icon: "diff-inline" },
   { id: "split", label: "Side by side", icon: "diff-split" },
 ];
+// Why: Herdr interrupts a render that builds too many rows, and the panel then
+// keeps showing its last good frame forever. Cap the files drawn per render;
+// the undrawn rest is named under the list, as at the read limit below.
+const RENDER_FILES = 60;
 
 export const sidebarMethods = {
   // ── Preferences ───────────────────────────────────────────────────────────
@@ -190,21 +194,46 @@ export const sidebarMethods = {
     if (!conflicts.length && !unstaged.length && !staged.length && !committed)
       list.child(Message(this.loading || !this.root ? "Loading changes…" : "No changes"));
     this.groupsDrawn = 0;
-    this.addGroup(list, "conflict", "Conflicts", conflicts);
-    this.addGroup(list, "staged", "Staged", staged);
-    this.addGroup(list, "unstaged", "Unstaged", unstaged);
+    let budget = RENDER_FILES;
+    let shown = 0;
+    let hidden = 0;
+    const take = (scope, files) => {
+      if (this.collapsed.has(scope)) return files;
+      const part = files.slice(0, budget);
+      budget -= part.length;
+      shown += part.length;
+      hidden += files.length - part.length;
+      return part;
+    };
+    this.addGroup(
+      list,
+      "conflict",
+      "Conflicts",
+      take("conflict", conflicts),
+      undefined,
+      conflicts.length,
+    );
+    this.addGroup(list, "staged", "Staged", take("staged", staged), undefined, staged.length);
+    this.addGroup(
+      list,
+      "unstaged",
+      "Unstaged",
+      take("unstaged", unstaged),
+      undefined,
+      unstaged.length,
+    );
     if (committed)
       this.addGroup(
         list,
         "committed",
         "Committed",
-        committed.files,
+        take("committed", committed.files),
         `not on ${committed.name}`,
         committed.total,
       );
     const limit = this.settings.limits.files;
-    if (this.total > limit)
-      list.child(Message(`Showing the first ${limit.toLocaleString()} changed files.`));
+    if (hidden > 0 || this.total > limit)
+      list.child(Message(`Showing the first ${shown.toLocaleString()} changed files.`));
     return v_flex().id("changes").flex_1().min_h(0).child(list).child(this.renderCommitBox());
   },
 
