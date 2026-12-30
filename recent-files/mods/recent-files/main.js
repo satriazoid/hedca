@@ -18,7 +18,7 @@ import {
 
 const KEY = "recent-files";
 const MAX = 60;
-const HIDDEN = "sidebar-nav.hidden.recent-files";
+const FOLD = "sidebar-nav.folded";
 
 function load() {
   try {
@@ -106,7 +106,7 @@ export default class RecentFiles extends View {
 
   renderSidebar(t) {
     const collapsed = this.sidebarWidth() < 160;
-    if (shared(HIDDEN) === true) {
+    if (shared(FOLD) === true) {
       return h_flex()
         .id("recent-files")
         .size_full()
@@ -126,9 +126,9 @@ export default class RecentFiles extends View {
             .text_color(t.muted)
             .hover((s) => s.bg(t.hover).text_color(t.foreground))
             .role("button")
-            .accessibility_label("Show Recent")
-            .tooltip("Show Recent")
-            .on_click(() => setShared(HIDDEN, false))
+            .accessibility_label("Show the nav rows")
+            .tooltip("Show the nav rows")
+            .on_click(() => setShared(FOLD, false))
             .child(svg("mods/recent-files/chevron-down.svg").size(14).flex_none()),
         );
     }
@@ -176,11 +176,11 @@ export default class RecentFiles extends View {
               .cursor_pointer()
               .hover((s) => s.bg(t.selected))
               .role("button")
-              .accessibility_label("Hide Recent")
-              .tooltip("Hide Recent")
+              .accessibility_label("Hide the nav rows")
+              .tooltip("Hide the nav rows")
               .on_click((_e, cx) => {
                 cx.stop_propagation();
-                setShared(HIDDEN, true);
+                setShared(FOLD, true);
               })
               .child(svg("mods/recent-files/chevron-up.svg").size(13).flex_none()),
           ),
