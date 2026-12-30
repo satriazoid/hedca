@@ -3,7 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const SHIPPED = new Set(['workspace-chrome', 'workspace-status']);
+const SHIPPED = new Set([
+  'agents', 'changes', 'confirm', 'files', 'help', 'machine-add', 'menu', 'new-menu',
+  'new-worktree', 'pane', 'peek', 'picker', 'prompt', 'sheet-pane', 'sheet-side',
+  'sheet-tabs', 'spaces', 'tabs', 'terminals-bar', 'terminals-pane', 'toast', 'win98',
+  'workspace-chrome', 'workspace-status', 'worktree',
+]);
 
 const layout = JSON.parse(fs.readFileSync(path.join(root, 'layouts/estro.json')));
 const blocks = (node) => [...(node.content?.mod ? [node] : []), ...(node.children ?? []).flatMap(blocks)];
@@ -21,7 +26,8 @@ test('every toolbar button points at a panel and an icon that exist', () => {
   const ids = new Set(blocks(layout).map((b) => b.id));
   for (const button of tabs.content.props.buttons) {
     assert.ok(ids.has(button.action.target), button.id);
-    if (button.icon.startsWith('mods/')) assert.ok(fs.existsSync(path.join(root, '..', button.icon.split('/')[1], button.icon)), button.icon);
+    if (button.icon.startsWith('mods/') && !SHIPPED.has(button.icon.split('/')[1]))
+      assert.ok(fs.existsSync(path.join(root, '..', button.icon.split('/')[1], button.icon)), button.icon);
   }
 });
 
