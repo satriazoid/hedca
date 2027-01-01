@@ -20,7 +20,6 @@
 | `better-search` | One popup that finds any tab, file, command or line. |
 | `branch-pr` | GitHub PR panel with merge checks and diffs. |
 | `branch-issue` | Linear or GitHub Issues panel following the branch. |
-| `worktrees-panel` | Panel of the repo's worktree checkouts. |
 | `recent-files` | Sidebar row of folders you have opened. |
 | `estro` | Layout installing all mods in one window. |
 | `my-orca` | Personal Orca layout on the my-* mod clones. |
@@ -130,7 +129,6 @@ hedca/
 ├── better-search/      Better mod, with tests/
 ├── branch-pr/          Branch panel, with helper/ (Go)
 ├── branch-issue/       Branch panel, with helper/ (Go)
-├── worktrees-panel/    worktrees panel mod
 ├── recent-files/       sidebar row mod
 ├── estro/              layout: RECIPE.md and mods/
 ├── my-orca/            layout: RECIPE.md and mods/

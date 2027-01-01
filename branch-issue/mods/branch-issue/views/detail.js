@@ -94,9 +94,8 @@ export const detailMethods = {
   actionsMenu(issue) {
     const agents = this.agentChoices();
     const choices = [
-      { id: "start", label: "Create worktree" },
-      ...agents.flatMap((a, i) => [
-        { id: `agent:${a.address}`, label: `Send to ${agentName(a)}`, divided: i === 0 },
+      ...agents.flatMap((a) => [
+        { id: `agent:${a.address}`, label: `Send to ${agentName(a)}` },
         ...(this.spawnRun(a)
           ? [{ id: `agent:spawn:${a.address}`, label: `Send to ${agentName(a)} (spawn)` }]
           : []),
@@ -117,17 +116,10 @@ export const detailMethods = {
       trigger: MenuButton({ id: "issue-actions-trigger", label: "Actions" }),
       choices,
       onChoose: (id, cx) => {
-        if (id === "start") this.startWork(cx);
-        else if (id === "unlink") this.unlinkIssue(issue.identifier, cx);
+        if (id === "unlink") this.unlinkIssue(issue.identifier, cx);
         else this.compose("agent", null, null, cx, { target: id.slice("agent:".length) });
       },
     });
-  },
-
-  startWork(cx) {
-    this.section = "overview";
-    this.closedGroups.delete("worktrees");
-    this.showWorktree(cx);
   },
 
   // Fixed above the tabs, so where things stand stays in sight. The Linear link sits
@@ -299,7 +291,6 @@ export const detailMethods = {
   overview(body, issue) {
     this.groupsDrawn = 0;
     this.agentRows(body);
-    this.worktreeRows(body);
     this.propertyRows(body, issue);
     this.linkRows(body, issue);
     this.childRows(body, issue);

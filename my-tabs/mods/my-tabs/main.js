@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings, exec, focused, nextCommand } from "herdr";
+import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings, focused, nextCommand } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -11,17 +11,7 @@ function find(node, id) {
   return null;
 }
 
-// Whether a space is a linked git worktree (as the menu mod tells), from its first terminal's folder.
-async function isWorktree(s) {
-  const tabs = new Set(s.tabs.map((c) => c.id));
-  const cwd = panes().find((p) => tabs.has(p.tab) && p.cwd)?.cwd || s.folder;
-  const top = await exec("git", ["rev-parse", "--show-toplevel"], { cwd, on: s.machine });
-  const common = await exec("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd, on: s.machine });
-  return top.code === 0 && common.code === 0 && common.stdout.trim() !== `${top.stdout.trim()}/.git`;
-}
-
-// Closing the last tab of a worktree space removes the worktree instead (the dialog checks first).
-// ask: keys (cmd-w) confirm first; the last tab already asks through tab.close or the worktree dialog.
+// Closing the last tab of a space closes it: the key bindings confirm first.
 function closeTab(id, cx, ask = false) {
   const tab = id || focused()?.tab, s = spaces().find((x) => x.tabs.some((c) => c.id === tab));
   if (s && s.tabs.length > 1 && ask) {
@@ -32,15 +22,10 @@ function closeTab(id, cx, ask = false) {
       command: { name: "tab.close", args: { id: tab } },
     } });
   }
-  if (!s || s.tabs.length > 1) return run("tab.close", { id: tab });
-  cx.spawn(async () => {
-    const linked = await isWorktree(s).catch(() => false);
-    if (linked) openOverlay({ mod: "my-worktree", kind: "dialog", width: 460, height: 350, props: { space: s.id, action: "remove" } });
-    else run("tab.close", { id: tab });
-  });
+  return run("tab.close", { id: tab });
 }
 
-// The last pane of a tab closes the tab, so it goes through closeTab's worktree check.
+// The last pane of a tab closes the tab.
 function closePane(id, cx, ask = false) {
   const pane = id || focused()?.pane, p = panes().find((x) => x.pane === pane);
   if (!p || panes().filter((x) => x.tab === p.tab).length > 1) return run("pane.close", pane ? { pane } : {});

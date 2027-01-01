@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const SHIPPED = new Set([
   'agents', 'changes', 'confirm', 'files', 'help', 'machine-add', 'menu', 'new-menu',
-  'new-worktree', 'pane', 'peek', 'picker', 'prompt', 'sheet-pane', 'sheet-side',
+  'pane', 'peek', 'picker', 'prompt', 'sheet-pane', 'sheet-side',
   'sheet-tabs', 'spaces', 'tabs', 'terminals-bar', 'terminals-pane', 'toast', 'win98',
   'workspace-chrome', 'workspace-status', 'worktree',
 ]);

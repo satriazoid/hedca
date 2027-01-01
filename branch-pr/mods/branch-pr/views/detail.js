@@ -241,7 +241,6 @@ export const detailMethods = {
   overview(body, pr) {
     this.agentRows(body);
     this.reviewerRows(body, pr);
-    this.worktreeRows(body);
     this.group(body, { key: "description", label: "Description" }, (into) =>
       into.child(
         div()

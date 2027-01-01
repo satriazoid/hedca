@@ -124,7 +124,6 @@ export const readMethods = {
         if (token !== this.detailToken || key !== this.spaceKey) return;
         this.adoptIssue(issue);
         this.refreshed = Date.now();
-        this.loadWorktrees(cx);
       } catch (e) {
         if (token === this.detailToken) {
           this.error = e.message;

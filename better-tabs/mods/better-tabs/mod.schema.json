@@ -92,21 +92,6 @@
               "default": true
             }
           }
-        },
-        "menu": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "width": {
-              "title": "Menu width",
-              "description": "The width of the ⋮ menu.",
-              "type": "integer",
-              "minimum": 120,
-              "x-step": 10,
-              "x-unit": "px",
-              "default": 240
-            }
-          }
         }
       }
     }

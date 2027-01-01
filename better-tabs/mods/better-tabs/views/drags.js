@@ -1,9 +1,9 @@
 // Dragging tabs and toolbar actions. GPUI gives pointer events, not a drag payload:
 // the source keeps its slot, a copy follows the pointer, and a line shows where it
 // would land. Nothing moves until release.
-import { spaces, run, shared, setShared, closeOverlay, props } from "herdr";
+import { spaces, run, shared, setShared } from "herdr";
 import { duration } from "../settings.js";
-import { hideToolbarAction, tabMoveIndex } from "../actions/toolbar.js";
+import { tabMoveIndex } from "../actions/toolbar.js";
 
 export const DRAG_KEY = "better-tabs.action-drag";
 export const DRAG_TIMEOUT_MS = 15000;
@@ -76,7 +76,7 @@ export const dragMethods = {
     cx.notify();
   },
 
-  // Toolbar and popup instances exchange drag state through shared storage;
+  // Toolbar instances exchange drag state through shared storage;
   // tab drags remain local because they never cross between those views.
   actionDrag() {
     const drag = shared(DRAG_KEY);
@@ -85,7 +85,7 @@ export const dragMethods = {
       : null;
   },
 
-  beginActionDrag(entry, event, cx, fromMenu) {
+  beginActionDrag(entry, event, cx) {
     cx.stop_propagation();
     this.tabDrag = null;
     const point = event.position ?? { x: 0, y: 0 };
@@ -97,7 +97,6 @@ export const dragMethods = {
       start: point,
       point,
       active: false,
-      fromMenu,
       pressedAt: Date.now(),
       at: Date.now(),
       target: null,
@@ -142,22 +141,10 @@ export const dragMethods = {
     // The click generated after a reorder must not also activate its button.
     this.ignoreClickUntil = Date.now() + 300;
     const entry = this.entries().find((item) => item.id === drag.id);
-    if (entry && this.config().mode !== "overflow") {
-      if (drag.target?.kind === "overflow")
-        this.savePreferences(hideToolbarAction(this.preferences(), entry.id));
-      else if (drag.target?.kind === "toolbar")
-        this.pinAction(entry, drag.target.id, drag.target.after);
-    }
+    if (entry && drag.target?.kind === "toolbar")
+      this.pinAction(entry, drag.target.id, drag.target.after);
     cx.notify();
     return true;
-  },
-
-  leaveMenu(_cx) {
-    const drag = this.actionDrag();
-    if (!drag?.fromMenu) return;
-    // Closing the popup on drag-out exposes the real toolbar as a drop surface.
-    setShared(DRAG_KEY, { ...drag, active: true, at: Date.now(), target: null });
-    closeOverlay(props().overlay);
   },
 
   cancelDrags(cx) {

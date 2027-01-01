@@ -140,18 +140,6 @@
                         "stack": "panel-body",
                         "target": "linear-issues"
                       }
-                    },
-                    {
-                      "id": "worktrees",
-                      "label": "Worktrees",
-                      "icon": "mods/new-worktree/icons/git-branch.svg",
-                      "group": "panels",
-                      "action": {
-                        "type": "panel",
-                        "container": "panel",
-                        "stack": "panel-body",
-                        "target": "worktrees"
-                      }
                     }
                   ]
                 }
@@ -160,19 +148,6 @@
                 "weight": 1
               },
               "window_drag": true
-            },
-            {
-              "id": "panel-toggle",
-              "type": "block",
-              "content": {
-                "mod": "better-sidebar",
-                "props": {
-                  "view": "panel-toggle"
-                }
-              },
-              "size": {
-                "px": 36
-              }
             },
             {
               "id": "actions",
@@ -188,6 +163,19 @@
               },
               "background": "chrome",
               "window_drag": true
+            },
+            {
+              "id": "panel-toggle",
+              "type": "block",
+              "content": {
+                "mod": "better-sidebar",
+                "props": {
+                  "view": "panel-toggle"
+                }
+              },
+              "size": {
+                "px": 36
+              }
             }
           ],
           "size": {
@@ -261,13 +249,6 @@
                       "type": "block",
                       "content": {
                         "mod": "branch-issue"
-                      }
-                    },
-                    {
-                      "id": "worktrees",
-                      "type": "block",
-                      "content": {
-                        "mod": "worktrees-panel"
                       }
                     }
                   ],

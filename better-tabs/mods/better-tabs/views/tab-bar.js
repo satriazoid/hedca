@@ -1,4 +1,4 @@
-// The bar: tabs that wrap onto more lines, the + after them, then the toolbar and ⋮.
+// The bar: tabs that wrap onto more lines, the + after them, then the toolbar.
 import { div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
@@ -185,7 +185,6 @@ export const tabBarMethods = {
   },
 
   render() {
-    if (this.config().mode === "overflow") return this.renderOverflow();
     const t = theme();
     const bar = h_flex()
       .id("better-tabs-root")
@@ -256,7 +255,7 @@ export const tabBarMethods = {
   },
 
   renderToolbar(t) {
-    const { visible, overflow } = this.toolbar();
+    const visible = this.toolbar();
     const toolbar = h_flex()
       .id("action-toolbar")
       .h(TAB_HEIGHT)
@@ -283,33 +282,7 @@ export const tabBarMethods = {
       group = entry.group;
       toolbar.child(this.actionButton(entry));
     }
-    return toolbar.child(this.moreButton(overflow, t));
-  },
-
-  // The ⋮: lists hidden actions, and takes a dragged action to hide it.
-  moreButton(overflow, t) {
-    const drag = this.actionDrag();
-    return this.simple(
-      "actions-more",
-      Icon("more-vertical", 16),
-      "More actions · drop a toolbar action here to hide it",
-      () => this.openActions(overflow),
-    )
-      .when(drag?.active && drag.target?.kind === "overflow", (el) =>
-        el.bg(t.selected).border(1).border_color(t.accent),
-      )
-      .on_mouse_down("left", (event, cx) => {
-        cx.stop_propagation();
-        this.moreBounds = event.bounds ?? this.moreBounds;
-      })
-      .on_mouse_move((event, cx) => {
-        this.moreBounds = event.bounds ?? this.moreBounds;
-        this.moveActionDrag(event, cx, { kind: "overflow", bounds: event.bounds });
-      })
-      .on_mouse_up("left", (_event, cx) => {
-        cx.stop_propagation();
-        this.finishActionDrag(cx);
-      });
+    return toolbar;
   },
 
   // Windows and Linux draw their own window controls.

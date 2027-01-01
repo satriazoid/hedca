@@ -1,7 +1,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { spaces, panes, focused, exec, run, theme, openOverlay, closeOverlay, props, shared, setShared } from "herdr";
-import { spaceFor, startWorkspace } from "./start.js";
+import { spaceFor } from "./spaces.js";
 import { Viewer, openUrl, labelChip } from "./viewer.js";
 import { icons, icon, avatarPath, loadAvatar } from "./icons.js";
 import { readCache, writeCache, age, repoChanged } from "./cache.js";
@@ -223,14 +223,14 @@ export default class Issues extends View {
     return hit ? JSON.parse(hit[0])[0] : null;
   }
 
-  // Start: the Create worktree dialog with this issue or PR picked; Open when its space exists.
+  // Open: select the space already working on this issue or PR.
   // repo/pr: a Projects item can be from another repo than the picked one.
-  start(i, cx, { repo = this.repo, pr = this.tab === "prs" } = {}) {
-    const folder = this.folder(repo);
-    if (!folder) { (this.tab === "projects" ? this.projects : this).error = `No checkout of ${repo} is known here. Open a terminal in one, then Start.`; return cx.notify(); }
-    const args = { repo, machine: this.repoOn, folder, item: i, pr, overlay: this.overlay };
-    cx.spawn(async () => startWorkspace(args));
-  }
+  open(i, cx, { repo = this.repo, pr = this.tab === "prs" } = {}) {
+    const s = spaceFor(i, pr);
+    if (!s) return cx.notify();
+    closeOverlay(this.overlay);
+    run("space.select", { id: s.id });
+  },
 
   openIssue(i, { repo = this.repo, pr = this.tab === "prs" } = {}) {
     openOverlay({ mod: "issues", kind: "dialog", width: 0.86, height: 0.9, props: { issue: {
@@ -431,7 +431,7 @@ export default class Issues extends View {
         .child(this.glyph(s.glyph, 12, s.color)).child(s.label).child(this.glyph("chevron", 11, s.color))))
       .child(cell(130, div().text_size(12).text_color(t.muted).child(updated(i.updatedAt))))
       .child(cell(130, h_flex().gap(6).items_center().justify_end()
-        .child(this.btn(`start-${n}`, t, [div().font_medium().child(space ? "Open" : "Start"), this.glyph("arrow", 14)], (cx) => this.start(i, cx), { solid: Boolean(space), h: 30 }))
+        .when(Boolean(space), (e) => e.child(this.btn(`start-${n}`, t, [div().font_medium().child("Open"), this.glyph("arrow", 14)], (cx) => this.open(i, cx), { solid: true, h: 30 })))
         .child(div().id(`more-${n}`).size(28).flex().items_center().justify_center().rounded(6).text_color(t.muted)
           .hover((st) => st.bg(t.raised).text_color(t.foreground)).on_mouse_down("left", stop)
           .on_click((_e, cx) => {

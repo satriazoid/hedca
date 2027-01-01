@@ -367,14 +367,11 @@ export function entryContext(entry) {
 
 // ── Agents ──────────────────────────────────────────────────────────────────
 
-// An agent is on a PR when it runs in one of the PR's worktrees, or in this
-// space on the PR's branch.
-export function agentsOnPR({ agents, panes, pr, worktrees = [], space }) {
+// An agent is on a PR when it runs in this space on the PR's branch.
+export function agentsOnPR({ agents, panes, pr, space }) {
   const pane = new Map(panes.map((p) => [p.pane, p]));
-  const within = (cwd, path) => cwd === path || cwd?.startsWith(`${path}/`);
   return agents.filter((agent) => {
     const where = pane.get(agent.pane);
-    if (worktrees.some((w) => within(where?.cwd, w.path))) return true;
     return agent.space === space && where?.branch === pr.headRefName;
   });
 }

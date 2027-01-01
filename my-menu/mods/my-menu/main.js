@@ -1,7 +1,6 @@
 // Context menus (Herdr's items). Opened as a popup with
 // props { tab: "pane" | "tab" | "space" | "global", target }.
 // ↑/↓ move, Enter runs, Esc closes. An item is [label, command, args];
-// a command "worktree" opens the worktree dialog instead.
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -57,26 +56,22 @@ function items(p, git) {
       return [
         ["Rename", "tab.rename", { id: tg.id }],
         ["New tab", "tab.new", { space: tg.space }],
-        // my-tabs checks it: the last tab of a worktree space removes the worktree instead.
         ["Close", `my-tabs.close-tab:${tg.id}`, {}],
       ];
     case "space":
       return [
         ["Rename", "space.rename", { id: tg.id }],
-        ...(git ? [["Project settings…", "project-settings", { space: tg.id }]] : []),
-        ...(git ? [["New worktree", "worktree", { space: tg.id, action: "new" }], ["Open worktree", "worktree", { space: tg.id, action: "open" }]] : []),
         // hibernate mod: stop a space's programs (on this computer or another machine), or start them again.
         // better-sidebar's folders: a repo files with its worktrees, any other space by itself.
         // better-sidebar's worktree notes: one note per checkout, edited in its dialog.
         ["Note…", "note", { space: tg.id }],
         ["Move to folder…", "move-folder", { space: tg.id }],
         ...(tg.id ? [shared("hibernate.sleeping")?.[tg.id] ? ["Wake space", "hibernate", { action: "wake", space: tg.id }] : ["Sleep space", "hibernate", { action: "sleep", space: tg.id }]] : []),
-        // A worktree space closes by removing its worktree (the dialog checks for unsaved work first).
-        git === "linked" ? ["Close & remove worktree", "worktree", { space: tg.id, action: "remove" }] : ["Close", "space.close", { id: tg.id }],
+        ["Close", "space.close", { id: tg.id }],
       ];
     default:
       return [
-        // At home, not in the focused (maybe worktree) folder: a second space there shares its removal.
+        // At home, not in the focused folder: a second space there shares its removal.
         ["New space", "space.new", newSpaceArgs()],
         ["Keybinds", "app.help", {}],
         ["Theme: graphite", "app.theme", { name: "graphite" }],
@@ -92,7 +87,7 @@ const closes = (it) => it[0].startsWith("Close");
 function menuIcon(it) {
   const command = it[1];
   if (command === "hibernate") return `mods/hibernate/${it[2].action === "wake" ? "sun" : "moon"}.svg`;
-  const name = closes(it) ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "move-folder" ? "folder" : command === "note" ? "file-text" : command === "app.help" ? "terminal" : command === "app.theme" || command === "project-settings" ? "settings" : command === "pane.split" ? "panel-right" : command === "pane.zoom" ? "square" : "terminal";
+  const name = closes(it) ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "move-folder" ? "folder" : command === "note" ? "file-text" : command === "app.help" ? "terminal" : command === "app.theme" || command === "project-settings" ? "settings" : command === "pane.split" ? "panel-right" : command === "pane.zoom" ? "square" : "terminal";
   return `mods/workspace-chrome/${name}.svg`;
 }
 
@@ -124,11 +119,7 @@ export default class Menu extends View {
     const it = items(props(), this.git)[i];
     if (!it) return;
     closeOverlay(props()?.overlay);
-    // Remove uses my-worktree's restyled confirm.
     if (it[1] === "project-settings") openOverlay({ mod: "project-settings", kind: "dialog", width: 660, height: 700, props: it[2] });
-    else if (it[1] === "worktree" && it[2].action === "remove") openOverlay({ mod: "my-worktree", kind: "dialog", width: 460, height: 350, props: it[2] });
-    // New and open use the Create worktree dialog (new-worktree); open starts on its Branch tab.
-    else if (it[1] === "worktree") openOverlay({ mod: "new-worktree", kind: "dialog", width: 560, height: 780, props: { space: it[2].space, ...(it[2].action === "open" ? { mode: "branch" } : {}) } });
     else if (it[1] === "move-folder") {
       const s = spaces().find((x) => x.id === it[2].space);
       const key = shared("better-sidebar.space-parents")?.[it[2].space]?.key ?? `space:${it[2].space}`;

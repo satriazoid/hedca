@@ -1,10 +1,10 @@
 import { div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, TextView, TextareaState, Textarea, InputState, Input } from "gpui-base";
-import { exec, theme, openOverlay, closeOverlay, setShared, window, settings } from "herdr";
+import { exec, run, theme, openOverlay, closeOverlay, setShared, window, settings } from "herdr";
 import { icons, icon, avatarPath, loadAvatar } from "./icons.js";
 import { blocks, picture, failed, loadPicture } from "./pictures.js";
 import { PR_DETAIL, COLOR, MERGE, checks, checkSummary, linkedIssues, filesTab, checksTab } from "./pr.js";
-import { spaceFor, startWorkspace } from "./start.js";
+import { spaceFor } from "./spaces.js";
 import { readCache, writeCache, age } from "./cache.js";
 
 export const FIELDS = "number,title,body,author,state,stateReason,labels,assignees,createdAt,updatedAt,comments,url";
@@ -203,10 +203,12 @@ export class Viewer {
     this.prTab = "conversation"; this.openFiles = new Set();
   }
 
-  // Start (or open) a worktree for this issue or PR, as the issues table does.
+  // Open the space working on this issue or PR, as the issues table does.
   workspace(cx) {
-    const i = this.issue;
-    if (i) cx.spawn(async () => startWorkspace({ repo: this.repo, machine: this.machine, folder: this.folder, item: i, pr: this.isPr(), overlay: this.overlay }));
+    const i = this.issue, s = i ? spaceFor(i, this.isPr()) : null;
+    if (!s) return cx.notify();
+    closeOverlay(this.overlay);
+    run("space.select", { id: s.id });
   }
 
   merge(cx) {
@@ -627,7 +629,7 @@ export class Viewer {
           // Word by word, so the title wraps like text with the number after its last word.
           .child(h_flex().flex_1().min_w(0).flex_wrap().gap_x(8).text_size(30).children(i.title.split(/\s+/).filter(Boolean).map((w) => div().child(w)))
             .child(div().text_color(t.muted).child(`#${i.number}`)))
-          .when(Boolean(space || this.folder), (e) => e.child(div().pt(4).child(this.button("issue-workspace", space ? "Open workspace" : "Start workspace", t,
+          .when(Boolean(space), (e) => e.child(div().pt(4).child(this.button("issue-workspace", "Open workspace", t,
             (_e, cx) => this.workspace(cx), { glyph: "arrow" })))))
         .child(h_flex().gap(8).items_center().flex_wrap()
           .child(h_flex().h(32).px(12).gap(6).items_center().rounded(16).bg(color).text_color("#ffffff").text_size(14).font_semibold()

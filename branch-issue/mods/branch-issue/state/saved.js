@@ -105,7 +105,6 @@ export const savedMethods = {
     this.detailLoading = false;
     this.composer = null;
     this.draftKey = null;
-    this.worktreeForm = null;
     this.rememberView();
     cx.notify();
   },

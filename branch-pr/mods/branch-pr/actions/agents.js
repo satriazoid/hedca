@@ -16,7 +16,6 @@ export const agentMethods = {
       agents: agents(),
       panes: panes(),
       pr: this.pr,
-      worktrees: this.currentWorktrees(),
       space: this.sp?.id,
     });
   },
@@ -89,11 +88,9 @@ export const agentMethods = {
     return (this.newAgents ?? []).find((a) => a.key === parent.program?.key)?.run ?? null;
   },
 
-  // Work goes where the checkout is: the one this space is in, else the first there is.
+  // Work goes where the checkout is: the folder this space is in.
   workFolder() {
-    const worktrees = this.currentWorktrees();
-    const here = worktrees.find((w) => w.path === this.sp?.folder);
-    return (here ?? worktrees[0])?.path ?? this.sp?.folder;
+    return this.sp?.folder;
   },
 
   // What `hc` is asked to do. A sub-agent is started here, not by asking its parent: no

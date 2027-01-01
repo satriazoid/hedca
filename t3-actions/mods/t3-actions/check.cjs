@@ -61,12 +61,13 @@ const load = (props = {}) => {
 // Every icon it names is on disk.
 for (const name of JSON.parse(/const ICONS = (\[[^\]]+\])/.exec(source)[1])) assert.ok(fs.existsSync(path.join(__dirname, `action-${name}.svg`)), `icon on disk: ${name}`);
 
-// None yet: "Add action", outlined, brightening with its icon on hover; it opens the editor.
+// None yet: a lone ▶, outlined, brightening on hover; it opens the editor.
 const bar = load({ block: "actions" });
 assert.ok(find(bar.render(), "action-add").style.border, "outlined, as a control on its own in any bar");
 assert.equal(find(bar.render(), "action-add").style.text_color, theme.dim);
+assert.deepEqual(strings(find(bar.render(), "action-add")), [], "the icon alone, no label text");
 fire(find(bar.render(), "action-add"), "on_hover", true, cx);
-assert.equal(find(bar.render(), "action-add").style.text_color, theme.foreground, "its icon brightens with its text");
+assert.equal(find(bar.render(), "action-add").style.text_color, theme.foreground, "its icon brightens on hover");
 fire(find(bar.render(), "action-add"), "on_click", {}, cx);
 assert.deepEqual(plain(overlays.at(-1)), { mod: "t3-actions", kind: "dialog", width: 440, height: 410, props: { actions: "edit", id: null } });
 

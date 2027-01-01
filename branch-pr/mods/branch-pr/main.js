@@ -6,9 +6,8 @@
 //   github/reads.js       loading lists, details, jobs and logs through the helper
 //   actions/changes.js    merging, closing, reviews and comments
 //   actions/agents.js     who is on a PR, and handing work to them
-//   actions/worktrees.js  a PR's checkouts
 //   actions/menus.js      the popup menus
-//   views/list.js, detail.js, conversation.js, checks.js, worktrees.js   the drawing
+//   views/list.js, detail.js, conversation.js, checks.js   the drawing
 //   views/files.js        the Files tab, and handing a file's diff to Better Changes
 // github/model.js says what GitHub's answers mean; views/ui.js holds every look.
 import { View } from "gpui-kit";
@@ -21,13 +20,11 @@ import { discoveryMethods } from "./github/discovery.js";
 import { readMethods } from "./github/reads.js";
 import { changeMethods } from "./actions/changes.js";
 import { agentMethods } from "./actions/agents.js";
-import { worktreeMethods } from "./actions/worktrees.js";
 import { menuMethods } from "./actions/menus.js";
 import { listMethods } from "./views/list.js";
 import { detailMethods } from "./views/detail.js";
 import { conversationMethods } from "./views/conversation.js";
 import { checksMethods } from "./views/checks.js";
-import { worktreeViewMethods } from "./views/worktrees.js";
 import { filesMethods } from "./views/files.js";
 import { panelShown, ghProblem } from "./github/model.js";
 import { Panel } from "./views/ui.js";
@@ -43,7 +40,6 @@ const ASK_POLL_MS = 100;
 const DEFAULT_SETTINGS = {
   refresh: { every: "60s", search_debounce: "450ms" },
   list: { page_size: 25, default: { tab: "all", state: "open" } },
-  worktrees: { root: "~/.herdr/worktrees", open_with: "terminal" },
   logs: { keep_last: "60KB" },
   tools: { github: "gh" },
 };
@@ -259,13 +255,11 @@ Object.assign(
   readMethods,
   changeMethods,
   agentMethods,
-  worktreeMethods,
   menuMethods,
   listMethods,
   detailMethods,
   conversationMethods,
   checksMethods,
-  worktreeViewMethods,
   filesMethods,
 );
 

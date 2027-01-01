@@ -69,7 +69,5 @@ export default class NewMenu extends View {
       .child(div().h(1).mx(4).my(5).bg(t.border))
       .child(this.row("project", svg("mods/workspace-chrome/folder-plus.svg").size(14), "New project…", () => run("mod.open", { name: "new-project" }), shortcut("mod.open:new-project")))
       .child(this.row("space", div().w(14).child("+"), "New space", () => run("space.new"), shortcut("space.new")))
-      .child(this.row("worktree", svg("mods/workspace-chrome/branch.svg").size(14), "New worktree…", () => openOverlay({ mod: "new-worktree", kind: "dialog", width: 560, height: 780, props: { space: space?.id, folder: panes().find(p => p.focused)?.cwd } }), shortcut("mod.open:new-worktree"), Boolean(space)))
-      .child(this.row("worktree-open", svg("mods/workspace-chrome/branch.svg").size(14), "Open worktree\u2026", () => openOverlay({ mod: "new-worktree", kind: "dialog", width: 560, height: 780, props: { space: space?.id, folder: panes().find(p => p.focused)?.cwd, mode: "branch" } }), "", Boolean(space)));
   }
 }

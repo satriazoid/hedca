@@ -1,11 +1,10 @@
 // Better Tabs: a tab bar with draggable tabs that wrap onto more lines, and a
-// toolbar for panels with a ⋮ menu. A popup menu is another copy of this mod.
-// The class is built from separate files:
+// toolbar for panels. The class is built from separate files:
 //   views/panel-memory.js  which panel each space had open
 //   views/arrangement.js   which toolbar actions show, saved per layout
 //   views/drags.js         dragging tabs and toolbar actions
-//   views/tab-bar.js       the bar: tabs, +, toolbar, ⋮
-//   views/menu.js          the ⋮ menu and toolbar action buttons
+//   views/tab-bar.js       the bar: tabs, +, toolbar
+//   views/menu.js          toolbar action buttons
 //   actions/names.js       tabs named after what runs in them
 // actions/ holds the logic with no drawing, views/ui.js the shared look.
 import { View } from "gpui-kit";
@@ -20,7 +19,7 @@ import { menuMethods } from "./views/menu.js";
 import { nameMethods } from "./actions/names.js";
 
 // Preferences a person may change in the installed mod.json under `settings`.
-const DEFAULT_SETTINGS = { tabs: { max_width: 170, drag_delay: "400ms", auto_name: true }, menu: { width: 240 } };
+const DEFAULT_SETTINGS = { tabs: { max_width: 170, drag_delay: "400ms", auto_name: true } };
 
 const DEFAULTS = {
   rememberPanels: { container: "panel", stack: "panel-body" },
@@ -67,20 +66,18 @@ class Tabs extends View {
     } catch {
       /* Ignore malformed saved preferences. */
     }
-    if (this.config().mode !== "overflow") {
-      // Synchronization can issue layout commands, so it must not run in render.
+    // Synchronization can issue layout commands, so it must not run in render.
+    this.syncPanel();
+    cx.timer.every(300, () => {
       this.syncPanel();
-      cx.timer.every(300, () => {
-        this.syncPanel();
-        this.nameTabs();
-        const drag = shared(DRAG_KEY);
-        if (drag?.scope === this.toolbarScope() && Date.now() - drag.at > DRAG_TIMEOUT_MS)
-          setShared(DRAG_KEY, null);
-      });
-      cx.spawn(async (cx) => {
-        for (;;) this.command(await nextCommand());
-      });
-    }
+      this.nameTabs();
+      const drag = shared(DRAG_KEY);
+      if (drag?.scope === this.toolbarScope() && Date.now() - drag.at > DRAG_TIMEOUT_MS)
+        setShared(DRAG_KEY, null);
+    });
+    cx.spawn(async (cx) => {
+      for (;;) this.command(await nextCommand());
+    });
   }
 
   entries() {
@@ -88,7 +85,6 @@ class Tabs extends View {
   }
 
   command(command) {
-    if (command === "overflow") return this.openActions(this.toolbar().overflow);
     if (!command.startsWith("button:")) return;
     const entry = this.entries().find((button) => button.id === command.slice(7));
     if (entry) this.act(entry.action);

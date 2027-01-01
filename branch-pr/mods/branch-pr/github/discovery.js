@@ -51,7 +51,6 @@ export const discoveryMethods = {
     this.loading = false;
     this.detailLoading = false;
     this.opening = null;
-    this.worktreeForm = null;
     this.composer = null;
     this.draftKey = null;
     this.jobs = {};
@@ -161,7 +160,7 @@ export const discoveryMethods = {
     this.openPR(sole.number, cx, sole.repository ?? this.repo);
   },
 
-  // The PRs from this checkout's branch. A worktree made for a PR records its exact
+  // The PRs from this checkout's branch. A saved link made for a PR records its exact
   // association, which beats searching by branch name, ambiguous across forks.
   loadBranchPRs(cx) {
     if (!this.sp?.folder || this.mutating) return;

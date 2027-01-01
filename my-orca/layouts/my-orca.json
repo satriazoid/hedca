@@ -134,20 +134,6 @@
                     "px": 36
                   },
                   "window_drag": true
-                },
-                {
-                  "id": "worktrees-toggle",
-                  "type": "block",
-                  "content": {
-                    "mod": "worktrees-panel",
-                    "props": {
-                      "view": "toggle"
-                    }
-                  },
-                  "size": {
-                    "px": 40
-                  },
-                  "window_drag": true
                 }
               ],
               "size": {
@@ -208,13 +194,6 @@
                           "type": "block",
                           "content": {
                             "mod": "better-changes"
-                          }
-                        },
-                        {
-                          "id": "worktrees",
-                          "type": "block",
-                          "content": {
-                            "mod": "worktrees-panel"
                           }
                         }
                       ],

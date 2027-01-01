@@ -4,7 +4,7 @@ import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, shared, setShared, openOverlay, closeOverlay } from "herdr";
 import { readCache, writeCache, age } from "./cache.js";
-import { spaceFor } from "./start.js";
+import { spaceFor } from "./spaces.js";
 import { openUrl, labelChip } from "./viewer.js";
 
 const LIST_TTL = 30 * 60000;
@@ -410,8 +410,9 @@ export class Projects {
   startBtn(i, t, h) {
     if (!i.number || !i.repo) return div();
     const pr = i.type === "PullRequest", space = spaceFor(i, pr);
-    return this.host.btn(`pstart-${i.id}`, t, [div().font_medium().child(space ? "Open" : "Start"), this.host.glyph("arrow", 13)],
-      (cx) => this.host.start(i, cx, { repo: i.repo, pr }), { solid: Boolean(space), h });
+    if (!space) return div();
+    return this.host.btn(`pstart-${i.id}`, t, [div().font_medium().child("Open"), this.host.glyph("arrow", 13)],
+      (cx) => this.host.open(i, cx, { repo: i.repo, pr }), { solid: true, h });
   }
 
   // A small field chip; color tints it like GitHub, onClick makes it an editor.

@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const dir = path.join(__dirname, '../mods/branch-issue');
-const FILES = ['settings.js', 'linear/model.js', 'views/ui.js', 'state/saved.js', 'linear/discovery.js', 'linear/reads.js', 'actions/menus.js', 'actions/agents.js', 'actions/changes.js', 'actions/worktrees.js', 'views/list.js', 'views/detail.js', 'views/comments.js', 'views/worktrees.js', 'github/panel.js', 'main.js'];
+const FILES = ['settings.js', 'linear/model.js', 'views/ui.js', 'state/saved.js', 'linear/discovery.js', 'linear/reads.js', 'actions/menus.js', 'actions/agents.js', 'actions/changes.js', 'views/list.js', 'views/detail.js', 'views/comments.js', 'github/panel.js', 'main.js'];
 const source = FILES.map((f) => fs.readFileSync(path.join(dir, f), 'utf8'))
   .join('\n')
   .replace(/^import\s+[\s\S]*?;$/gm, '')
@@ -146,11 +146,11 @@ test('lists group by state, those being worked on first', () => {
   same([...m.stateGroups([s('Done', 'completed'), s('Todo', 'unstarted'), s('Doing', 'started'), s('Doing', 'started')])].map((g) => `${g.name} ${g.items.length}`), ['Doing 2', 'Todo 1', 'Done 1']);
 });
 
-test('an agent is on an issue through its worktree, or its branch in this space', () => {
+test('an agent is on an issue through its branch in this space', () => {
   const { context: m } = harness();
-  const agents = [AGENT('wt', { space: 'other' }), AGENT('branch'), AGENT('elsewhere'), AGENT('otherspace', { space: 'other' })];
-  const panes = [{ pane: 'p-wt', cwd: '/wt/eng-1/sub', branch: 'x' }, { pane: 'p-branch', cwd: '/repo', branch: 'sam/eng-1-fix' }, { pane: 'p-elsewhere', cwd: '/repo', branch: 'main' }, { pane: 'p-otherspace', cwd: '/o', branch: 'eng-1' }];
-  same([...m.agentsOnIssue({ agents, panes, issue: ISSUE(), worktrees: [{ path: '/wt/eng-1' }], space: 'space' })].map((a) => a.address), ['wt', 'branch']);
+  const agents = [AGENT('branch'), AGENT('elsewhere'), AGENT('otherspace', { space: 'other' })];
+  const panes = [{ pane: 'p-branch', cwd: '/repo', branch: 'sam/eng-1-fix' }, { pane: 'p-elsewhere', cwd: '/repo', branch: 'main' }, { pane: 'p-otherspace', cwd: '/o', branch: 'eng-1' }];
+  same([...m.agentsOnIssue({ agents, panes, issue: ISSUE(), space: 'space' })].map((a) => a.address), ['branch']);
 });
 
 test('messages to agents treat Linear text as data', () => {
@@ -410,7 +410,7 @@ test('agents on the issue are listed, and a click goes to them', () => {
   same(h.ran.at(-1), ['agent.focus', { terminal: 't1' }]);
 });
 
-test('Actions create a worktree and hand the issue on through a prompt only Send delivers', async () => {
+test('Actions hands the issue on through a prompt only Send delivers', async () => {
   const h = harness();
   h.mod.issue = ISSUE();
   h.live.agents = [AGENT('t1')];
@@ -653,166 +653,11 @@ test('a reload reopens the saved issue once, and settings problems show', async 
   assert.match(strings(find(second.mod.render(), 'issue-settings-problems')), /wrong type/);
 });
 
-// ── Create worktree ──────────────────────────────────────────────────────────────
-
-const gitRepo = (log, over = {}) => async (bin, args) => {
-  const line = `${bin} ${args.join(' ')}`;
-  log.push(line);
-  if (line.includes('check-ref-format')) return { code: 0, stdout: `${args.at(-1)}\n` };
-  if (line.includes('show-ref')) return { code: 1, stdout: '' };
-  if (line.includes('branch --show-current')) return { code: 0, stdout: 'sam/parent\n' };
-  if (line.includes('for-each-ref')) return { code: 0, stdout: 'refs/heads/main\nrefs/remotes/origin/HEAD\nrefs/remotes/origin/main\nrefs/heads/sam/parent\nrefs/remotes/origin/only-there\n' };
-  if (line.includes('symbolic-ref')) return { code: 0, stdout: 'origin/main\n' };
-  if (line.includes('--get-regexp') || line.includes('worktree list')) return { code: 1, stdout: '' };
-  return over[args[0]] ?? { code: 0, stdout: '' };
-};
-
-test('Create worktree uses Linear\'s branch name and opens a space, the agent getting the issue', async () => {
-  const log = [];
-  const h = harness({ exec: gitRepo(log), known: [{ key: 'claude', name: 'Claude', installed: true, run: ['claude'] }] });
-  h.mod.issue = ISSUE();
-  h.mod.api = async () => ISSUE();
-  openMenu(h, 'issue-actions');
-  click(h.mod.render(), 'issue-actions-option-start', h); await h.flush();
-  const form = h.mod.worktreeForm;
-  assert.equal(form.branch.value(), 'sam/eng-1-fix-login');
-  assert.equal(form.base, 'main');
-  assert.match(strings(find(h.mod.render(), 'issue-worktree-base-trigger')), /main/);
-  assert.equal(find(h.mod.render(), 'issue-worktree-base'), undefined, 'From is not typed into');
-  form.launch = 'claude';
-  assert.ok(find(h.mod.render(), 'issue-worktree-form'));
-  click(h.mod.render(), 'issue-worktree-submit', h); await h.flush();
-  assert.ok(log.some((l) => l.includes('fetch --no-tags origin main')));
-  assert.ok(log.some((l) => l.includes('worktree add -b sam/eng-1-fix-login -- /home/sam/.herdr/worktrees/repo/sam-eng-1-fix-login FETCH_HEAD')));
-  assert.ok(log.some((l) => l.includes('config branch.sam/eng-1-fix-login.herdr-issue ENG-1')));
-  const add = h.execCalls.find(([, args]) => args[0] === 'worktree' && args[1] === 'add');
-  assert.equal(add[2].timeout, 600_000);
-  const [name, args] = h.ran.at(-1);
-  assert.equal(name, 'space.new');
-  assert.equal(args.machine, '');
-  assert.equal(args.argv[0], 'claude');
-  assert.match(args.argv[1], /^You are being given background only[\s\S]*Linear issue ENG-1/);
-  assert.equal(h.mod.worktreeForm, null);
-});
-
-test('the base can be picked, and a stacked branch starts from what it has locally', async () => {
-  const run = async (stub, pick) => {
-    const log = [];
-    const inner = gitRepo(log);
-    const h = harness({ exec: async (bin, args) => stub(args) ?? inner(bin, args) });
-    h.mod.issue = ISSUE();
-    h.mod.showWorktree(h.cx); await h.flush();
-    if (pick) {
-      openMenu(h, 'issue-worktree-base-pick');
-      click(h.mod.render(), `issue-worktree-base-pick-option-${pick}`, h);
-    }
-    return { h, log };
-  };
-  const added = async (stub, base) => {
-    const { h } = await run(stub);
-    const seen = [];
-    const before = h.mod.worktreeStart.bind(h.mod);
-    h.mod.worktreeForm.base = base;
-    seen.push(await before(base, h.mod.worktreeForm.sp).catch((e) => `error: ${e.message}`));
-    return seen[0];
-  };
-  const { h } = await run(() => null, 'sam/parent');
-  assert.equal(h.mod.worktreeForm.base, 'sam/parent', 'the pick is the base');
-  assert.match(strings(find(h.mod.render(), 'issue-worktree-base-trigger')), /sam\/parent/);
-  same(h.mod.worktreeForm.branches, ['sam/parent', 'main', 'only-there']);
-  const has = (code) => (args) => (args[0] === 'show-ref' && args.at(-1).startsWith('refs/heads/sam') ? { code, stdout: '' } : null);
-  const fetchFails = (args) => (args[0] === 'fetch' ? { code: 1, stdout: '', stderr: 'no such ref' } : null);
-  assert.equal(await added((a) => fetchFails(a) ?? has(0)(a), 'sam/parent'), 'refs/heads/sam/parent', 'not pushed yet');
-  assert.equal(await added((a) => fetchFails(a) ?? has(1)(a), 'nope'), 'error: no such ref', 'nowhere at all');
-  assert.equal(await added((a) => has(0)(a) ?? (a[0] === 'merge-base' ? { code: 0, stdout: '' } : null), 'sam/parent'), 'refs/heads/sam/parent', 'has unpushed commits');
-  assert.equal(await added((a) => has(0)(a) ?? (a[0] === 'merge-base' ? { code: 1, stdout: '' } : null), 'sam/parent'), 'FETCH_HEAD', 'local is behind');
-  assert.equal(await added((a) => has(1)(a), 'main'), 'FETCH_HEAD', 'only on the remote');
-});
-
-test('Create worktree can move the issue to Started, rejects blank names and existing branches', async () => {
-  const log = [];
-  const h = harness({ exec: gitRepo(log) });
-  h.mod.issue = ISSUE({ state: { id: 'todo', name: 'Todo', type: 'unstarted' } });
-  const asked = [];
-  h.mod.api = async (r) => { asked.push(r); return ISSUE(); };
-  h.mod.showWorktree(h.cx); await h.flush();
-  const form = h.mod.worktreeForm;
-  form.name.set_value('');
-  h.mod.createWorktree(h.cx); await h.flush();
-  assert.match(form.error, /Enter a worktree name/);
-  assert.equal(log.some((l) => l.includes('worktree add')), false);
-  form.name.set_value('..');
-  h.mod.createWorktree(h.cx); await h.flush();
-  assert.match(form.error, /other than \. or \.\./);
-  assert.equal(log.some((l) => l.includes('worktree add')), false);
-  form.name.set_value('ok');
-  form.start = true;
-  h.mod.createWorktree(h.cx); await h.flush();
-  assert.ok(asked.some((r) => r.action === 'update' && r.stateId === 'st1'));
-  const exists = harness({ exec: async (bin, args) => (args.includes('show-ref') ? { code: 0, stdout: '' } : args.includes('check-ref-format') ? { code: 0, stdout: 'b\n' } : { code: 1, stdout: '' }) });
-  exists.mod.issue = ISSUE({ branchName: 'b' });
-  exists.mod.showWorktree(exists.cx); await exists.flush();
-  exists.mod.createWorktree(exists.cx); await exists.flush();
-  assert.match(exists.mod.worktreeForm.error, /already exists/);
-});
-
-test('worktree slugs keep Unicode and hash symbol-only names like Herdr', () => {
-  const { slug } = harness().context;
-  assert.equal(slug('e\u0301'), slug('é'));
-  assert.equal(slug('fix/你好'), 'fix-你好');
-  assert.equal(slug('../evil'), '..-evil');
-  assert.match(slug('🔥'), /^branch-[0-9a-f]{8}$/);
-  assert.notEqual(slug('🔥'), slug('✨'));
-});
-
-test('Create worktree reads Herdr’s directory and safely names a symbol-only worktree', async () => {
-  const appHome = fs.mkdtempSync(path.join(require('os').tmpdir(), 'branch-issue-settings-'));
-  fs.writeFileSync(
-    path.join(appHome, 'settings.json'),
-    JSON.stringify({ worktrees: { directory: '~/Developer/worktrees' } }),
-  );
-  const log = [];
-  try {
-    const h = harness({ exec: gitRepo(log), appHome });
-    h.mod.issue = ISSUE({ branchName: '修复/你好' });
-    h.mod.showWorktree(h.cx);
-    await h.flush();
-    const form = h.mod.worktreeForm;
-    assert.equal(form.branch.value(), '修复/你好');
-    assert.equal(form.name.value(), '修复-你好');
-    form.name.set_value('🔥');
-    form.nameEdited = true;
-    click(h.mod.render(), 'issue-worktree-submit', h);
-    await h.flush();
-    const folder = h.context.slug('🔥');
-    assert.ok(log.some((line) =>
-      line.includes(`worktree add -b 修复/你好 -- /home/sam/Developer/worktrees/repo/${folder} FETCH_HEAD`),
-    ));
-  } finally {
-    fs.rmSync(appHome, { recursive: true, force: true });
-  }
-});
-
-test('an issue\'s worktrees are listed, and a click switches to or opens their space', async () => {
-  const h = harness({ exec: git([['--get-regexp', 'branch.fix.herdr-issue ENG-1\n'], ['worktree list', 'worktree /wt/eng\nHEAD a\nbranch refs/heads/fix\n\n']]) });
-  h.mod.issue = ISSUE();
-  h.mod.loadWorktrees(h.cx); await h.flush();
-  let tree = h.mod.render();
-  assert.match(strings(find(tree, 'issue-worktree-row-0')), /eng\s+fix/);
-  find(tree, 'issue-worktree-row-0').handlers.click({}, h.cx);
-  same(h.ran.at(-1), ['space.new', { folder: '/wt/eng', machine: '', tab: 'eng' }]);
-  h.live.spaces = [{ id: 'wt', folder: '/wt/eng' }];
-  h.mod.spaceKey = 'space';
-  tree = h.mod.render();
-  find(tree, 'issue-worktree-row-0').handlers.click({}, h.cx);
-  same(h.ran.at(-1), ['space.select', { id: 'wt' }]);
-});
-
 test('nothing left of the center tab, label editing or comment editing', () => {
   assert.doesNotMatch(source, /tab\.new[^;]*mod:|openBrowser|labelIds|edit-comment|"browser"|typography/);
 });
 
-test('a handoff asks only for what the prompt says, and a new worktree\'s agent waits', () => {
+test('a handoff asks only for what the prompt says, and a new agent waits', () => {
   const { context: m } = harness();
   const prompt = m.issuePrompt(ISSUE());
   assert.doesNotMatch(prompt, /Work on/);

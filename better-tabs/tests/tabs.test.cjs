@@ -105,7 +105,7 @@ function harness(config = {}) {
     ]
       .map(load)
       .join("\n") +
-      "\nglobalThis.api = {execute, buttons, isActive, find, toolbarPartition, toolbarPreferences, hideToolbarAction, placeToolbarAction, tabMoveIndex, planNames, folderName, cleanName};",
+      "\nglobalThis.api = {execute, buttons, isActive, find, toolbarActions, toolbarPreferences, placeToolbarAction, tabMoveIndex, planNames, folderName, cleanName};",
     context,
   );
   const cx = {
@@ -233,37 +233,7 @@ test("wheel notches and touchpad gestures switch one tab at a time", () => {
   wheel({ delta: { y: 60 } }, h.cx);
   assert.deepEqual(plain(h.calls.map((call) => call.name)), ["tab.prev", "tab.prev"]);
 });
-test("overflow uses this mod and includes hidden-toolbar actions ", () => {
-  const h = harness({
-    buttons: ["a", "b", "c"].map((id) => ({
-      id,
-      label: id,
-      action: { type: "command", name: "tab.new" },
-    })),
-  });
-  h.tabs.width = 450; // Room for one button.
-  const el = h.tabs.render(h.cx);
-  assert.ok(h.find(el, "action-a"));
-  assert.equal(h.find(el, "action-b"), undefined);
-  h.find(el, "actions-more").handlers.on_click({}, h.cx);
-  const popup = h.calls.at(-1).overlay;
-  assert.equal(popup.mod, "better-tabs");
-  assert.deepEqual(
-    plain(popup.props.buttons).map((b) => b.id),
-    ["b", "c"],
-  );
-});
-test("overflow action closes itself and dispatches the action", () => {
-  const h = harness({
-    mode: "overflow",
-    overlay: "overlay1",
-    buttons: [{ id: "new", action: { type: "command", name: "tab.new" } }],
-  });
-  h.find(h.tabs.render(h.cx), "action-new").handlers.on_click({}, h.cx);
-  assert.equal(h.calls[0].close, "overlay1");
-  assert.equal(h.calls[1].name, "tab.new");
-});
-test("new-tab button sits directly after the tabs and overflow is always present", () => {
+test("new-tab button sits directly after the tabs", () => {
   const h = harness({ buttons: [] });
   const el = h.tabs.render(h.cx);
   const scroll = h.find(el, "tab-scroll");
@@ -271,9 +241,6 @@ test("new-tab button sits directly after the tabs and overflow is always present
     scroll.kids.map((child) => child.key),
     ["tab-t1", "tab-t2", "tab-new"],
   );
-  assert.ok(h.find(el, "actions-more"));
-  h.find(el, "actions-more").handlers.on_click({}, h.cx);
-  assert.equal(h.calls.at(-1).overlay.props.buttons.length, 0);
 });
 
 test("tab drag has a movement threshold, follows the pointer, and marks the insertion side", () => {
@@ -342,134 +309,45 @@ test("dropping a terminal tab on a toolbar action cancels without activating it"
   assert.equal(h.calls.length, 0);
 });
 
-test("toolbar actions drop into overflow without activating and remain hidden after reinitialization", () => {
-  const entries = ["z", "a", "m"].map((id) => ({
-    id,
-    label: id.toUpperCase(),
-    action: { type: "command", name: "app.palette" },
-  }));
-  const h = harness({ buttons: entries });
-  let el = h.tabs.render(h.cx);
-  h.find(el, "action-z").handlers["on_mouse_down:left"]({ position: { x: 800, y: 15 } }, h.cx);
-  h.data["better-tabs.action-drag"].pressedAt = 0;
-  h.find(el, "actions-more").handlers.on_mouse_move(
-    { position: { x: 1100, y: 15 }, bounds: { x: 1080, y: 0, width: 26, height: 40 } },
-    h.cx,
-  );
-  assert.ok(h.find(h.tabs.render(h.cx), "drag-preview"));
-  h.find(el, "actions-more").handlers["on_mouse_up:left"]({}, h.cx);
-  h.find(el, "action-z").handlers.on_click({}, h.cx);
-  assert.equal(h.calls.length, 0);
-  el = h.tabs.render(h.cx);
-  assert.equal(h.find(el, "action-z"), undefined);
-  assert.deepEqual(
-    plain(h.tabs.toolbar().overflow).map((entry) => entry.id),
-    ["z"],
-  );
-  h.tabs.init({}, h.cx);
-  assert.equal(h.find(h.tabs.render(h.cx), "action-z"), undefined);
-});
-
-test("hidden actions sort alphabetically and can be pinned", () => {
+test("toolbar actions keep their saved order and drop before or after each other", () => {
   const h = harness();
   const entries = [
     { id: "z", label: "Zulu" },
     { id: "b", label: "beta" },
     { id: "a", label: "Alpha" },
   ];
-  let saved = h.hideToolbarAction(h.hideToolbarAction({}, "z"), "b");
-  let result = h.toolbarPartition(entries, saved, 1);
+  let saved = h.placeToolbarAction(entries, {}, "b");
   assert.deepEqual(
-    plain(result.visible).map((entry) => entry.id),
-    ["a"],
-  );
-  assert.deepEqual(
-    plain(result.overflow).map((entry) => entry.id),
-    ["b", "z"],
-  );
-  saved = h.placeToolbarAction(entries, saved, "b");
-  result = h.toolbarPartition(entries, saved, 1);
-  assert.deepEqual(
-    plain(result.visible).map((entry) => entry.id),
-    ["b"],
+    plain(h.toolbarActions(entries, saved, 3)).map((entry) => entry.id),
+    ["b", "z", "a"],
   );
   saved = h.placeToolbarAction(entries, saved, "a", "b", true);
   assert.deepEqual(
-    plain(h.toolbarPartition(entries, saved, 3).visible).map((entry) => entry.id),
-    ["b", "a"],
+    plain(h.toolbarActions(entries, saved, 3)).map((entry) => entry.id),
+    ["b", "a", "z"],
   );
-  assert.deepEqual(plain(h.toolbarPreferences({ hidden: ["x", "x", null], pinned: ["old"] })), {
-    hidden: ["x"],
-    order: [],
+  assert.deepEqual(
+    plain(h.toolbarActions(entries, saved, 1)).map((entry) => entry.id),
+    ["b"],
+  );
+  assert.deepEqual(plain(h.toolbarPreferences({ order: ["x", "x", null], pinned: ["old"] })), {
+    order: ["x"],
   });
 });
 
-test("overflow menu provides alphabetic entries and an explicit show-in-toolbar control", () => {
-  const entries = ["z", "a"].map((id) => ({
-    id,
-    label: id,
-    action: { type: "command", name: "app.palette" },
-  }));
-  const h = harness({ mode: "overflow", overlay: "popup", buttons: entries, allButtons: entries });
-  const el = h.tabs.render(h.cx);
-  assert.deepEqual(
-    h
-      .find(el, "actions-menu-list")
-      .kids.filter((child) => typeof child.key === "string" && child.key.startsWith("action-"))
-      .map((child) => child.key),
-    ["action-a", "action-z"],
-  );
-  h.find(el, "pin-z").handlers.on_click({}, h.cx);
-  assert.equal(h.tabs.preferences().hidden.includes("z"), false);
-  assert.equal(h.tabs.preferences().order[0], "z");
-  assert.equal(h.calls.at(-1).close, "popup");
-  assert.equal(
-    h.calls.some((call) => call.name),
-    false,
-  );
-});
-
-test("overflow popup has explicit dimensions and an inner scroll list even for a single hidden PR", () => {
-  const pr = { id: "pr", label: "PR", action: { type: "command", name: "app.palette" } };
-  const bar = harness({ buttons: [pr] });
-  bar.tabs.savePreferences(bar.hideToolbarAction({}, "pr"));
-  bar.tabs.openActions(bar.tabs.toolbar().overflow);
-  const popup = bar.calls.at(-1).overlay;
-  const menu = harness(popup.props);
-  const root = menu.tabs.render(menu.cx);
-  assert.equal(root.attrs.w[0], popup.width);
-  assert.equal(root.attrs.h[0], popup.height);
-  assert.equal(root.attrs.h[0], 42);
-  assert.ok(menu.find(root, "actions-menu-list").attrs.overflow_y_scrollbar);
-  assert.ok(menu.find(root, "action-pr"));
-  menu.find(root, "action-pr").handlers.on_click({}, menu.cx);
-  assert.equal(menu.calls.at(-1).name, "app.palette");
-});
-
-test("dragging an overflow entry out closes the menu and allows insertion back on the toolbar", () => {
+test("dragging a toolbar action before another reorders the toolbar", () => {
   const entries = ["a", "b"].map((id) => ({
     id,
     label: id,
     action: { type: "command", name: "app.palette" },
   }));
-  const menu = harness({
-    mode: "overflow",
-    overlay: "popup",
-    buttons: [entries[1]],
-    allButtons: entries,
-  });
-  const el = menu.tabs.render(menu.cx);
-  menu
-    .find(el, "action-b")
-    .handlers["on_mouse_down:left"]({ position: { x: 900, y: 90 } }, menu.cx);
-  menu.find(el, "actions-menu").handlers.on_hover(false, menu.cx);
-  assert.equal(menu.calls.at(-1).close, "popup");
-  assert.equal(menu.tabs.actionDrag().active, true);
-
   const bar = harness({ buttons: entries });
-  Object.assign(bar.data, menu.data);
-  bar.tabs.savePreferences(bar.hideToolbarAction({}, "b"));
   const toolbar = bar.tabs.render(bar.cx);
+  bar.find(toolbar, "action-b").handlers["on_mouse_down:left"](
+    { position: { x: 900, y: 15 } },
+    bar.cx,
+  );
+  bar.data["better-tabs.action-drag"].pressedAt = 0;
   bar.find(toolbar, "action-a").handlers.on_mouse_move(
     {
       position: { x: 850, y: 15 },
@@ -480,40 +358,40 @@ test("dragging an overflow entry out closes the menu and allows insertion back o
   );
   bar.find(toolbar, "action-a").handlers["on_mouse_up:left"]({}, bar.cx);
   assert.deepEqual(
-    plain(bar.tabs.toolbar().visible).map((entry) => entry.id),
+    plain(bar.tabs.toolbar()).map((entry) => entry.id),
     ["b", "a"],
   );
   assert.equal(bar.calls.length, 0);
 });
 
-test("overflow menu uses compact native menu styling and no instructional header", () => {
-  const h = harness({ mode: "overflow", buttons: [] });
-  const el = h.tabs.render(h.cx);
-  assert.equal(el.attrs.w[0], 240);
-  assert.equal(el.attrs.h[0], 42);
-  assert.equal(el.kids.length, 1);
-  const empty = h.find(el, "actions-menu-list").kids[0];
-  assert.equal(empty.kids[0], "No hidden actions");
-  assert.equal(empty.attrs.text_size[0], 12.8);
+test("an open panel's button carries a hide button that hides the panel", () => {
+  const h = harness();
+  let el = h.tabs.render(h.cx);
+  // The harness panel is open on "files", which is the default files button's target.
+  const hide = h.find(el, "hide-files");
+  assert.ok(hide, "hide button on the active panel's button");
+  assert.equal(h.find(el, "hide-changes"), undefined, "no hide button on a closed panel's button");
+  assert.equal(hide.attrs.tooltip[0], "Hide Files");
+  hide.handlers.on_click({}, h.cx);
+  assert.deepEqual(plain(h.calls.at(-1)), {
+    name: "layout.hide",
+    args: { id: "panel" },
+  });
 });
 
-test("overflow anchors below and right-aligned with the dots button", () => {
-  const h = harness({ buttons: [] });
+test("a hidden panel's button has no hide button", () => {
+  const h = harness();
+  h.tree.children[0].hidden = true;
   const el = h.tabs.render(h.cx);
-  h.find(el, "actions-more").handlers["on_mouse_down:left"](
-    { bounds: { x: 1000, y: 10, width: 26, height: 26 } },
-    h.cx,
-  );
-  h.find(el, "actions-more").handlers.on_click({}, h.cx);
-  assert.deepEqual(plain(h.calls.at(-1).overlay.at), { x: 786, y: 42 });
+  assert.equal(h.find(el, "hide-files"), undefined);
 });
 
 test("toolbar arrangements are kept per layout", () => {
   const h = harness();
-  h.tabs.savePreferences(h.hideToolbarAction({}, "files"));
-  assert.deepEqual(plain(h.tabs.preferences().hidden), ["files"]);
+  h.tabs.savePreferences(h.placeToolbarAction(h.tabs.entries(), {}, "changes"));
+  assert.deepEqual(plain(h.tabs.preferences().order), ["changes", "files"]);
   h.data.layout = "different-layout";
-  assert.equal(h.tabs.preferences().hidden.length, 0);
+  assert.deepEqual(plain(h.tabs.preferences().order), []);
 });
 
 test("errors become notifications and shipped package has no Factory dependency", () => {
@@ -533,8 +411,6 @@ test("errors become notifications and shipped package has no Factory dependency"
     "win-min",
     "win-max",
     "win-restore",
-    "more-vertical",
-    "pin",
   ])
     assert.ok(fs.existsSync(path.join(root, `icons/${asset}.svg`)));
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, "mod.json"))).place, "none");
@@ -836,13 +712,11 @@ test("a mod-only tab and a shell with no folder yet are left as they are, and na
   assert.deepEqual(plain(h.data["better-tabs.names"]), { t4: { auto: "api" } });
 });
 
-test("auto names can be turned off, and the menu's copy never renames", () => {
+test("auto names can be turned off", () => {
   const { h, tick } = naming([unnamed("t1", 1)], [{ pane: "p1", tab: "t1", terminal: "x1", title: "", cwd: "/work/lantern", program: SHELL }]);
   h.tabs.settings = { ...h.tabs.settings, tabs: { ...h.tabs.settings.tabs, auto_name: false } };
   assert.deepEqual(tick(), []);
   assert.equal(h.data["better-tabs.names"], undefined);
-  const menu = harness({ mode: "overflow" });
-  assert.equal(menu.timers.length, 0);
 });
 
 test("a folder's name is its last part, ~ at home, and / at the root", () => {

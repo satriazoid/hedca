@@ -6,13 +6,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const dir = path.join(__dirname, '../mods/branch-pr');
-const FILES = ['settings.js', 'file-icons.js', 'github/model.js', 'views/ui.js', 'state/saved.js', 'github/discovery.js', 'github/reads.js', 'actions/menus.js', 'actions/agents.js', 'actions/changes.js', 'actions/worktrees.js', 'views/list.js', 'views/detail.js', 'views/conversation.js', 'views/checks.js', 'views/worktrees.js', 'views/files.js', 'main.js'];
+const FILES = ['settings.js', 'file-icons.js', 'github/model.js', 'views/ui.js', 'state/saved.js', 'github/discovery.js', 'github/reads.js', 'actions/menus.js', 'actions/agents.js', 'actions/changes.js', 'views/list.js', 'views/detail.js', 'views/conversation.js', 'views/checks.js', 'views/files.js', 'main.js'];
 const source = FILES.map((f) => fs.readFileSync(path.join(dir, f), 'utf8'))
   .join('\n')
   .replace(/^import\s+[\s\S]*?;$/gm, '')
   .replace(/^export default (\w+);$/m, 'globalThis.Mod = $1;')
   .replace(/^export /gm, '')
-  + '\nObject.assign(globalThis, { authorsOf, repoUrl, who, agentName, slug });';
+  + '\nObject.assign(globalThis, { authorsOf, repoUrl, who, agentName });';
 
 function harness({ storage = new Map(), exec, hc, known = [], home = '/app' } = {}) {
   const pending = [], timers = [], after = [], ran = [], sent = [], opened = [], execCalls = [];
@@ -126,15 +126,15 @@ test('only GitHub remotes are accepted, including SSH aliases', () => {
     assert.throws(() => m.repositoryFromRemote(bad));
 });
 
-test('an agent is on a PR through its worktree, or by branch in this space', () => {
+test('an agent is on a PR by branch in this space', () => {
   const { context: m } = harness();
-  const agents = [AGENT('in-worktree', { space: 'other' }), AGENT('on-branch'), AGENT('elsewhere'), AGENT('same-branch-other-space', { space: 'other' })];
+  const agents = [AGENT('on-branch'), AGENT('elsewhere'), AGENT('same-branch-other-space', { space: 'other' })];
   const panes = [
-    { pane: 'p-in-worktree', cwd: '/wt/PR-2/sub', branch: 'x' }, { pane: 'p-on-branch', cwd: '/repo', branch: 'fix' },
+    { pane: 'p-on-branch', cwd: '/repo', branch: 'fix' },
     { pane: 'p-elsewhere', cwd: '/repo', branch: 'main' }, { pane: 'p-same-branch-other-space', cwd: '/other', branch: 'fix' },
   ];
-  const on = m.agentsOnPR({ agents, panes, pr: PR(), worktrees: [{ path: '/wt/PR-2' }], space: 'space' });
-  same([...on].map((a) => a.address), ['in-worktree', 'on-branch']);
+  const on = m.agentsOnPR({ agents, panes, pr: PR(), space: 'space' });
+  same([...on].map((a) => a.address), ['on-branch']);
 });
 
 test('handoff messages point at the failure and treat GitHub text as data', () => {
@@ -278,7 +278,6 @@ test('a PR opens like a commit: the tabs stay, a busy view shows while it loads'
   assert.match(strings(about.nodes[1]), /ann · fix → main/);
   const ids = tree.nodes.map((n) => n.elementId);
   assert.ok(ids.indexOf('pr-about') < ids.indexOf('pr-detail-tabs'));
-  assert.ok(find(tree, 'pr-create-worktree'), 'worktrees are here too');
   assert.ok(find(tree, 'pr-footer'));
   click(tree, 'pr-back', h);
   assert.equal(h.mod.pr, null);
@@ -825,14 +824,13 @@ test('a handoff is a dropdown: the agent on the PR first, then others, then a ne
   assert.equal(h.mod.notice, 'Started new Claude Code in a new tab.');
 });
 
-test('(spawn) starts a sub-agent under the running agent, in the worktree, with no shell', async () => {
+test('(spawn) starts a sub-agent under the running agent, in the space folder, with no shell', async () => {
   const claude = { key: 'claude', name: 'Claude Code', run: ['claude'], installed: true };
   const h = harness({ known: [claude] });
   h.mod.pr = PR({ checks: [FAILED] });
   h.mod.section = 'checks';
   h.mod.sp = { id: 'space', folder: '/repo', machine: null };
   h.mod.loadNewAgents(h.mod.sp, h.cx); await h.flush();
-  h.mod.worktrees = { key: h.mod.worktreeKey(), list: [{ path: '/wt/PR-2', branch: 'fix', name: 'PR-2' }] };
   h.live.agents = [AGENT('t1', { program: { key: 'claude' }, status: 'working' }), AGENT('t2', { program: { key: 'other' } })];
   find(h.mod.render(), 'pr-fix-0').handlers.open(true, h.cx);
   const menu = strings(find(h.mod.render(), 'pr-fix-0-menu'));
@@ -840,14 +838,14 @@ test('(spawn) starts a sub-agent under the running agent, in the worktree, with 
   assert.doesNotMatch(menu, /Agent t2 \(spawn\)/, 'no sub-agent of a kind we cannot start');
   click(h.mod.render(), 'pr-fix-0-option-spawn:t1', h); await h.flush();
   const args = [...h.sent[0]];
-  assert.deepEqual(args.slice(0, 8), ['run', '--bg', '--json', '--parent', 't1', '--cwd', '/wt/PR-2', 'claude']);
+  assert.deepEqual(args.slice(0, 8), ['run', '--bg', '--json', '--parent', 't1', '--cwd', '/repo', 'claude']);
   assert.match(args[8], /--log-failed/);
   assert.equal(args.length, 9, 'the message is one argument');
   assert.equal(h.mod.notice, 'Started a sub-agent under Agent t1.');
   const flag = h.mod.hcArgs(h.mod.agentAt('spawn:t1'), '--dangerously-skip-permissions');
   assert.equal(flag.at(-1), ' --dangerously-skip-permissions', 'text is never read as a flag');
   await pick(h, 'pr-fix-0', 'new:claude');
-  assert.equal(h.ran.at(-1)[1].folder, '/wt/PR-2', 'a new agent works in the worktree too');
+  assert.equal(h.ran.at(-1)[1].folder, '/repo', 'a new agent works in the space folder too');
 });
 
 test('a comment sent with (spawn) stays a spawn through the editable prompt', async () => {
@@ -1166,127 +1164,6 @@ test('settings set list defaults and page size, and problems show at the top', a
   assert.equal(asked[0].pageSize, 5);
 });
 
-// ── Worktrees ───────────────────────────────────────────────────────────────
-
-test('a worktree on the PR\'s head branch counts without a herdr-pr binding, as when the PR came from it', async () => {
-  const list = 'worktree /repo\nHEAD a\nbranch refs/heads/main\n\nworktree /wt/mine\nHEAD b\nbranch refs/heads/fix\n\n';
-  const h = harness({ exec: git([['--get-regexp', ''], ['worktree list', list]]) });
-  h.mod.pr = PR();
-  h.mod.loadWorktrees(h.cx); await h.flush();
-  same(h.mod.currentWorktrees(), [{ path: '/wt/mine', branch: 'fix', name: 'mine' }]);
-});
-
-test('a PR\'s worktrees are listed and a click switches to or opens their space', async () => {
-  const h = harness({ exec: git([['--get-regexp', 'branch.fix.herdr-pr owner/repo#2\n'], ['worktree list', 'worktree /wt/PR-2\nHEAD abc\nbranch refs/heads/fix\n\n']]) });
-  h.mod.pr = PR({ repository: 'owner/repo' });
-  h.mod.loadWorktrees(h.cx); await h.flush();
-  let tree = h.mod.render();
-  assert.match(strings(find(tree, 'pr-worktree-row-0')), /PR-2\s+fix/);
-  find(tree, 'pr-worktree-row-0').handlers.click({}, h.cx);
-  same(h.ran.at(-1), ['space.new', { folder: '/wt/PR-2', machine: '', tab: 'PR-2' }]);
-  h.live.spaces = [{ id: 'wt', folder: '/wt/PR-2' }];
-  tree = h.mod.render();
-  find(tree, 'pr-worktree-row-0').handlers.click({}, h.cx);
-  same(h.ran.at(-1), ['space.select', { id: 'wt' }]);
-});
-
-test('a new worktree fetches the verified head and opens as a space', async () => {
-  const head = 'a'.repeat(40);
-  const log = [];
-  const exec = async (bin, args) => {
-    const line = `${bin} ${args.join(' ')}`;
-    log.push(line);
-    if (line.includes('check-ref-format')) return { code: 0, stdout: `${args.at(-1)}\n` };
-    if (line.includes('remote get-url')) return { code: 0, stdout: 'git@github.com:owner/repo.git\n' };
-    if (line.endsWith('git remote')) return { code: 0, stdout: 'origin\n' };
-    if (line.includes('show-ref')) return { code: 1, stdout: '' };
-    if (line.includes('rev-parse')) return { code: 0, stdout: `${head}\n` };
-    if (line.includes('--get-regexp') || line.includes('worktree list')) return { code: 1, stdout: '' };
-    return { code: 0, stdout: '' };
-  };
-  const h = harness({ exec });
-  h.mod.pr = PR({ headRefOid: head, headRefName: 'fix/你好' });
-  h.mod.api = async () => PR({ headRefOid: head, headRefName: 'fix/你好' });
-  h.mod.showWorktree(h.cx); await h.flush();
-  assert.equal(h.mod.worktreeForm.branch.value(), 'fix/你好');
-  assert.equal(h.mod.worktreeForm.name.value(), 'PR-2');
-  click(h.mod.render(), 'pr-worktree-submit', h); await h.flush();
-  assert.ok(log.some((l) => l.includes('fetch --no-tags -- git@github.com:owner/repo.git refs/pull/2/head')));
-  assert.ok(log.some((l) => l.includes(`worktree add -b fix/你好 -- /home/sam/.herdr/worktrees/owner-repo/PR-2 ${head}`)));
-  assert.ok(log.some((l) => l.includes('config branch.fix/你好.herdr-pr owner/repo#2')));
-  const add = h.execCalls.find(([, args]) => args[0] === 'worktree' && args[1] === 'add');
-  assert.equal(add[2].timeout, 600_000);
-  assert.equal(h.ran.at(-1)[0], 'space.new');
-  assert.equal(h.ran.at(-1)[1].machine, '');
-  assert.equal(h.mod.worktreeForm, null);
-});
-
-test('a blank worktree name is refused, and a moved PR stops the checkout', async () => {
-  const log = [];
-  const exec = async (bin, args) => {
-    const line = `${bin} ${args.join(' ')}`;
-    log.push(line);
-    if (line.includes('check-ref-format')) return { code: 0, stdout: `${args.at(-1)}\n` };
-    if (line.includes('remote get-url')) return { code: 0, stdout: 'git@github.com:owner/repo.git\n' };
-    if (line.endsWith('git remote')) return { code: 0, stdout: 'origin\n' };
-    if (line.includes('show-ref')) return { code: 1, stdout: '' };
-    if (line.includes('rev-parse')) return { code: 0, stdout: `${'b'.repeat(40)}\n` };
-    return { code: 0, stdout: '' };
-  };
-  const h = harness({ exec });
-  h.mod.pr = PR();
-  h.mod.showWorktree(h.cx); await h.flush();
-  h.mod.worktreeForm.name.set_value('');
-  h.mod.createWorktree(h.cx); await h.flush();
-  assert.match(h.mod.worktreeForm.error, /Enter a worktree name/);
-  h.mod.worktreeForm.name.set_value('PR-2');
-  h.mod.api = async () => PR({ headRefOid: 'a'.repeat(40) });
-  h.mod.createWorktree(h.cx); await h.flush();
-  assert.match(h.mod.worktreeForm.error, /changed while fetching/);
-  assert.equal(log.some((l) => l.includes('worktree add')), false);
-});
-
-test('worktree folder slugs keep Unicode and give symbol-only names stable unique paths', () => {
-  const slug = harness().context.slug;
-  assert.equal(slug('fix/你好'), 'fix-你好');
-  assert.equal(slug('e\u0301'), slug('é'));
-  assert.match(slug('🔥'), /^branch-[0-9a-f]{8}$/);
-  assert.notEqual(slug('🔥'), slug('✨'));
-});
-
-test('a custom Herdr worktree folder and symbol-only names make a safe path', async () => {
-  const home = fs.mkdtempSync(path.join(require('os').tmpdir(), 'branch-pr-settings-'));
-  fs.writeFileSync(path.join(home, 'settings.json'), JSON.stringify({ worktrees: { directory: '~/Developer/trees' } }));
-  const head = 'c'.repeat(40);
-  const log = [];
-  const exec = async (bin, args) => {
-    const line = `${bin} ${args.join(' ')}`;
-    log.push(line);
-    if (line.includes('check-ref-format')) return { code: 0, stdout: `${args.at(-1)}\n` };
-    if (line.includes('remote get-url')) return { code: 0, stdout: 'git@github.com:owner/repo.git\n' };
-    if (line.endsWith('git remote')) return { code: 0, stdout: 'origin\n' };
-    if (line.includes('show-ref')) return { code: 1, stdout: '' };
-    if (line.includes('rev-parse')) return { code: 0, stdout: `${head}\n` };
-    if (line.includes('--get-regexp') || line.includes('worktree list')) return { code: 1, stdout: '' };
-    return { code: 0, stdout: '' };
-  };
-  try {
-    const h = harness({ exec, home });
-    h.mod.pr = PR({ headRefOid: head, headRefName: '修复/你好' });
-    h.mod.api = async () => PR({ headRefOid: head, headRefName: '修复/你好' });
-    h.mod.showWorktree(h.cx);
-    await h.flush();
-    h.mod.worktreeForm.name.set_value('🔥');
-    h.mod.createWorktree(h.cx);
-    await h.flush();
-    const folder = h.context.slug('🔥');
-    assert.ok(log.some((line) => line.includes(
-      `worktree add -b 修复/你好 -- /home/sam/Developer/trees/owner-repo/${folder} ${head}`,
-    )));
-  } finally {
-    fs.rmSync(home, { recursive: true, force: true });
-  }
-});
 
 // A file's diff opens in Better Changes' centre tab; Branch PR has none of its own.
 test('nothing left of GitLab, previews, pending reviews, proposals or a center tab', () => {

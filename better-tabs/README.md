@@ -1,6 +1,6 @@
 # Better Tabs
 
-A tab bar for [Herdr Desktop](https://herdr.dev/): tabs you can drag, that wrap onto more lines when they don't fit and name themselves after what runs in them, and a toolbar for your panels with a ⋮ menu to tuck away the ones you rarely use.
+A tab bar for [Herdr Desktop](https://herdr.dev/): tabs you can drag, that wrap onto more lines when they don't fit and name themselves after what runs in them, and a toolbar for your panels with a hide button on the open one.
 
 ![Better Tabs in Herdr](preview.png)
 
@@ -8,7 +8,7 @@ A tab bar for [Herdr Desktop](https://herdr.dev/): tabs you can drag, that wrap 
 
 1. Install with the prompt below. It takes the place of your tab bar.
 2. Press and hold a tab, then drag it to reorder. Open enough tabs and they wrap onto a second line.
-3. Drag a panel button onto ⋮ to hide it; click ⋮ and the pin to bring it back.
+3. Click a panel button to open its panel; an × appears on it while the panel is open, and hides the panel.
 
 ## Install
 
@@ -31,7 +31,7 @@ No requirements. The mod runs no programs and reaches no network. It runs Herdr 
 - **Tabs name themselves** and keep up: an agent by its useful live title, or its name when the title is generic; a shell by its folder; another program by its name (Neovim). Your own names stay, and renaming a tab to nothing hands it back.
 - Program icons, a spinner while working, and a dot when blocked or done.
 - **Drag panel buttons** (Files, Changes and any you add) to reorder them, the same way.
-- **The ⋮ menu:** drop a panel button on it to hide it. Click **⋮** to see hidden buttons, then click one to use it, drag it back out, or click its **pin** to return it to the toolbar. The menu also holds buttons there's no room for.
+- **The hide button:** while a panel is open, its toolbar button shows an ×; click it to hide the panel. Clicking the button itself toggles the panel too.
 - Each space remembers which panel it had open.
 - Window controls where the system needs them.
 
@@ -44,7 +44,6 @@ No requirements. The mod runs no programs and reaches no network. It runs Herdr 
 | `tabs.max_width` | `170` | The widest a tab gets, in px. At least 60. |
 | `tabs.drag_delay` | `400ms` | How long a press must last before a tab can be dragged. |
 | `tabs.auto_name` | `true` | Tabs name themselves after what runs in them. `false` turns it off. |
-| `menu.width` | `240` | The width of the ⋮ menu, in px. At least 120. |
 
 ## Update
 
@@ -107,7 +106,6 @@ Bind them in `keys.json` if you like; the mod installs no keys.
 
 ```sh
 herdr-app do better-tabs.button:changes   # run a button by ID
-herdr-app do better-tabs.overflow         # open the ⋮ menu
 ```
 
 ### Icons from other mods
@@ -120,7 +118,7 @@ In `mods/better-tabs/`:
 
 - `main.js`: setup, settings and commands. `settings.js`: shared with the other mods.
 - `actions/engine.js`: what a button does. `actions/toolbar.js`: arrangement and tab-move logic with no drawing. `actions/names.js`: auto names.
-- `views/tab-bar.js`: the bar. `views/menu.js`: buttons and the ⋮ menu. `views/drags.js`: dragging. `views/arrangement.js`: saved order. `views/panel-memory.js`: panels per space. `views/ui.js`: the design kit.
+- `views/tab-bar.js`: the bar. `views/menu.js`: toolbar buttons. `views/drags.js`: dragging. `views/arrangement.js`: saved order. `views/panel-memory.js`: panels per space. `views/ui.js`: the design kit.
 - `icons/`: this mod's icons.
 
 Beside it:

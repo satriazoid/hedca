@@ -5,9 +5,8 @@
 //   linear/reads.js       loading lists and issues through the helper
 //   actions/changes.js    state, priority, assignee and comments
 //   actions/agents.js     who is on an issue, and handing work to them
-//   actions/worktrees.js  starting work: an issue's checkouts
 //   actions/menus.js      the popup menus
-//   views/list.js, detail.js, comments.js, worktrees.js   the drawing
+//   views/list.js, detail.js, comments.js   the drawing
 // linear/model.js says what Linear's answers mean; views/ui.js holds every look.
 // Git runs on the checkout's machine. Linear requests go through a local helper that
 // reads LINEAR_API_KEY; the mod never sees the key.
@@ -20,12 +19,10 @@ import { discoveryMethods } from "./linear/discovery.js";
 import { readMethods } from "./linear/reads.js";
 import { changeMethods } from "./actions/changes.js";
 import { agentMethods } from "./actions/agents.js";
-import { worktreeMethods } from "./actions/worktrees.js";
 import { menuMethods } from "./actions/menus.js";
 import { listMethods } from "./views/list.js";
 import { detailMethods } from "./views/detail.js";
 import { commentMethods } from "./views/comments.js";
-import { worktreeViewMethods } from "./views/worktrees.js";
 import { keyProblem, panelShown } from "./linear/model.js";
 import { Busy, Panel } from "./views/ui.js";
 import { readGitHubIssues } from "./github/reads.js";
@@ -44,7 +41,6 @@ const DEFAULT_SETTINGS = {
   refresh: { every: "60s", search_debounce: "450ms" },
   branch: { max_identifiers: 4 },
   list: { default: { scope: "mine", state: "active", team: "" } },
-  worktrees: { root: "~/.herdr/worktrees", open_with: "terminal", move_to_started: false },
 };
 
 function activeSpace() {
@@ -260,12 +256,10 @@ Object.assign(
   readMethods,
   changeMethods,
   agentMethods,
-  worktreeMethods,
   menuMethods,
   listMethods,
   detailMethods,
   commentMethods,
-  worktreeViewMethods,
 );
 
 export default LinearIssues;

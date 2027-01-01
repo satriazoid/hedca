@@ -5,7 +5,7 @@
 export function toolbarPreferences(value) {
   const ids = (items) =>
     Array.isArray(items) ? [...new Set(items.filter((id) => typeof id === "string"))] : [];
-  return { hidden: ids(value?.hidden), order: ids(value?.order) };
+  return { order: ids(value?.order) };
 }
 
 function arrangedActions(entries, preferences) {
@@ -17,40 +17,20 @@ function arrangedActions(entries, preferences) {
     .sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity));
 }
 
-export function toolbarPartition(entries, preferences, limit) {
-  const saved = toolbarPreferences(preferences);
-  const visible = arrangedActions(entries, saved)
-    .filter((entry) => !saved.hidden.includes(entry.id))
-    .slice(0, Math.max(0, limit));
-  // Overflow is the complement, not just the explicitly hidden IDs. This
-  // keeps actions recoverable when hidden by configuration or a narrow window.
-  const visibleIDs = new Set(visible.map((entry) => entry.id));
-  const overflow = entries
-    .filter((entry) => !visibleIDs.has(entry.id))
-    .sort(
-      (a, b) =>
-        String(a.label ?? a.id).localeCompare(String(b.label ?? b.id), undefined, {
-          sensitivity: "base",
-        }) || a.id.localeCompare(b.id),
-    );
-  return { visible, overflow };
-}
-
-export function hideToolbarAction(preferences, id) {
-  const saved = toolbarPreferences(preferences);
-  return { ...saved, hidden: [...new Set([...saved.hidden, id])] };
+export function toolbarActions(entries, preferences, limit) {
+  return arrangedActions(entries, preferences).slice(0, Math.max(0, limit));
 }
 
 /** Move an action to an insertion boundary, or the front when using Pin. */
 export function placeToolbarAction(entries, preferences, id, target = null, after = false) {
   const saved = toolbarPreferences(preferences);
-  if (target === id) return { ...saved, hidden: saved.hidden.filter((item) => item !== id) };
+  if (target === id) return saved;
   const order = arrangedActions(entries, saved)
     .map((entry) => entry.id)
     .filter((item) => item !== id);
   const index = target ? order.indexOf(target) : 0;
   order.splice(index < 0 ? order.length : index + (target && after ? 1 : 0), 0, id);
-  return { hidden: saved.hidden.filter((item) => item !== id), order };
+  return { order };
 }
 
 /** Translate a before/after boundary into Herdr's one-based tab.move index. */
