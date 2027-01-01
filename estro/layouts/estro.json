@@ -32,6 +32,16 @@
           }
         },
         {
+          "id": "pomodoro",
+          "type": "block",
+          "content": {
+            "mod": "pomodoro"
+          },
+          "size": {
+            "px": 36
+          }
+        },
+        {
           "id": "recent-files",
           "type": "block",
           "size": {
