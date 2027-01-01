@@ -235,6 +235,7 @@ export const tabBarMethods = {
       .flex_1()
       .min_w(0)
       .flex_wrap()
+      .justify_start()
       .items_center()
       .gap(TAB_GAP)
       .on_size_change((size) => this.fitHeight(size))

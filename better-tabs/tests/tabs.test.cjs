@@ -241,6 +241,7 @@ test("new-tab button sits directly after the tabs", () => {
     scroll.kids.map((child) => child.key),
     ["tab-t1", "tab-t2", "tab-new"],
   );
+  assert.notEqual(scroll.attrs.justify_start, undefined, "tabs pack from the left, never spread to the right edge");
 });
 
 test("the window-buttons view renders only the window controls, and the bar can leave them out", () => {
