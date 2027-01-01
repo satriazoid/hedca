@@ -141,29 +141,32 @@ export default class Pomodoro extends View {
     const s = state();
     const left = formatClock(remainingMs(s, Date.now()));
     const label = s.mode === "idle" ? "Pomodoro" : `${s.mode === "break" ? "Break" : "Focus"} ${left}`;
-    return h_flex()
+    return v_flex()
+      .id("pomodoro")
       .size_full()
-      .px(10)
-      .gap(7)
-      .items_center()
+      .px(8)
+      .pt(2)
       .bg(t.chrome)
+      .text_size(13)
       .child(
         h_flex()
           .id("pomodoro-button")
-          .h(24)
-          .px(7)
-          .gap(6)
-          .flex_1()
+          .h(34)
+          .w_full()
+          .flex_none()
+          .px(8)
+          .gap(10)
           .items_center()
-          .rounded(6)
-          .text_size(12)
-          .text_color(s.mode === "idle" ? t.muted : t.foreground)
+          .rounded(7)
           .cursor_pointer()
+          .text_color(s.mode === "idle" ? t.muted : t.foreground)
           .hover((st) => st.bg(t.hover))
+          .role("button")
+          .accessibility_label("Open Pomodoro")
           .tooltip("Open Pomodoro")
           .on_click(() => this.openPanel())
-          .child(icon(16).text_color(t.accent))
-          .child(label),
+          .child(icon(16).flex_none().text_color(t.accent))
+          .child(div().flex_1().min_w(0).truncate().child(label)),
       );
   }
 
@@ -258,8 +261,8 @@ export default class Pomodoro extends View {
               .gap(10)
               .child(stat("focus minutes today", summary.todayMinutes))
               .child(stat("sessions today", summary.todaySessions))
-              .child(stat("commits today", this.git?.commitsToday ?? "—"))
-              .child(stat("files changed", this.git?.filesChanged ?? "—")),
+              .child(stat("commits today", this.git?.commitsToday ?? "-"))
+              .child(stat("files changed", this.git?.filesChanged ?? "-")),
           )
           .child(div().font_medium().child("Last 7 days"))
           .children(
