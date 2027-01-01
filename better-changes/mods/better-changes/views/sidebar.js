@@ -162,7 +162,7 @@ export const sidebarMethods = {
       trigger: IconButton({
         id: "branch-trigger",
         icon: "git-branch",
-        label: this.branch ? `Branch ${this.branch} — switch` : "Switch branch",
+        label: this.branch ? `Branch ${this.branch}, switch` : "Switch branch",
       }),
       children: [
         MenuLabel("Switch branch"),
