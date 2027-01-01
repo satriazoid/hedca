@@ -32,7 +32,7 @@ const env = {
   openOverlay() {}, exec() {}, nextCommand: () => new Promise(() => {}),
   localStorage: { getItem: () => null, setItem() {} },
 };
-const source = fs.readFileSync(path.join(__dirname, "main.js"), "utf8")
+const source = fs.readFileSync(path.join(__dirname, "..", "mods", "my-tabs", "main.js"), "utf8")
   .replace(/^import .*;\r?\n/gm, "").replace("export default class", "globalThis.Mod = class");
 const context = vm.createContext(env);
 vm.runInContext(source, context);

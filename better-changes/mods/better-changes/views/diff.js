@@ -1,8 +1,8 @@
 // The diff: opening a file in the centre tab, reading it, and drawing it.
 import { div } from "gpui-kit";
 import { h_flex, Scrollbar, v_virtual_list } from "gpui-base";
-import { spaces, panes, readTextFile, theme, shared, setShared, run, layout } from "herdr";
-import { diffRows, splitDiffRows, conflictRows } from "../git/model.js";
+import { spaces, panes, readTextFile, theme, shared, setShared, run, layout, exec, notify } from "herdr";
+import { diffRows, splitDiffRows, conflictRows, firstChangedLine } from "../git/model.js";
 import { WHOLE_FILE_LINES, languageOf, syntaxColors, tokenizeLine } from "../syntax.js";
 import { TEXT, SIZE, codeFont, codeSize, FileIcon, Panel, PaneBar, DiffStat, Message, TextButton } from "./ui.js";
 import { fileIcon, isLight } from "../file-icons.js";
@@ -147,6 +147,20 @@ export const diffMethods = {
     const full = !this.fullFile();
     localStorage.setItem("full-file", full ? "1" : "0");
     setShared("better-changes.full-file", full);
+  },
+
+  // Throw the changed file at Micro, at its first changed line.
+  openMicro(cx) {
+    const micro = this.head().micro;
+    if (!micro) return;
+    cx.spawn(async () => {
+      try {
+        const r = await exec("micro", [`+${micro.line}`, micro.file], { on: this.on ?? null });
+        if (r.code !== 0) throw new Error((r.stderr || r.stdout || "micro failed").trim());
+      } catch (e) {
+        notify({ title: "Micro", body: `Cannot open in Micro (is micro on PATH?): ${e}` });
+      }
+    });
   },
 
   FullFileButton() {
@@ -317,6 +331,10 @@ export const diffMethods = {
       ...(picture ? { icon: picture, color: true } : { icon: "mods/better-changes/icons/file.svg" }),
       add: file?.add ?? 0,
       del: file?.del ?? 0,
+      micro:
+        this.path && this.root
+          ? { file: `${this.root}/${this.path}`, line: firstChangedLine(this.rows ?? []) }
+          : null,
     };
   },
 
@@ -360,6 +378,15 @@ export const diffMethods = {
       .child(div().flex_none().truncate().max_w(260).font_medium().child(head.title))
       .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(head.detail))
       .child(DiffStat(head))
+      .when(Boolean(head.micro), (el) =>
+        el.child(
+          TextButton({
+            id: "diff-micro",
+            label: "Micro",
+            onClick: (cx) => this.openMicro(cx),
+          }),
+        ),
+      )
       .child(this.FullFileButton());
   },
 

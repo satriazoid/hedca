@@ -127,7 +127,11 @@ function check(node, value, at, problems) {
 test("this repository's mods ship a schema their mod.json passes, with their code's defaults", async () => {
   const { fieldsOf, flatten, problemWith } = await load();
   const repo = path.join(root, "..");
-  const mods = fs.readdirSync(repo).filter((dir) => fs.existsSync(path.join(repo, dir, "mods", dir, "mod.json")));
+  // The mods this repository documents on the site. The personal clones of
+  // Herdr's shipped mods (my-*, p5-*, and the like) are installed by the
+  // layouts, not documented here, and ship as Herdr wrote them.
+  const site = JSON.parse(fs.readFileSync(path.join(repo, "site", "mods.json"), "utf8"));
+  const mods = site.groups.filter((g) => g.filter).flatMap((g) => g.mods).map((m) => m.slug);
   assert.ok(mods.length >= 7);
   for (const name of mods) {
     const folder = path.join(repo, name, "mods", name);

@@ -26,6 +26,24 @@
 | `my-*`, `p5-*`, other personal mods | Clones of Herdr's shipped mods. |
 | `site` | The docs site generator. |
 
+## The mods
+
+### The Better mods
+
+- [Better Changes](better-changes/README.md)
+- [Better Files](better-files/README.md)
+- [Better Sidebar](better-sidebar/README.md)
+- [Better Tabs](better-tabs/README.md)
+- [Better Config](better-config/README.md)
+- [Better Icons](better-icons/README.md)
+- [Better Alerts](better-alerts/README.md)
+- [Better Search](better-search/README.md)
+
+### Branch panels
+
+- [Branch PR](branch-pr/README.md)
+- [Branch Issue](branch-issue/README.md)
+
 ## 1. Better Changes - 2026
 
 > The Git panel: what changed, what is staged, what is unpushed.

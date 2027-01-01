@@ -14,7 +14,7 @@ const strip = (source) =>
     .replace(/^export /gm, "");
 const read = (file) => strip(fs.readFileSync(`${dir}/${file}`, "utf8"));
 const MODEL_NAMES =
-  "conflictRows, changedFiles, fileTree, expandTabs, diffRows, splitDiffRows, parseLog, commitFiles, timeAgo, githubRepo";
+  "conflictRows, changedFiles, fileTree, expandTabs, diffRows, splitDiffRows, firstChangedLine, parseLog, commitFiles, timeAgo, githubRepo";
 const model = new Function(`${read("git/model.js")}; return { ${MODEL_NAMES} };`)();
 const { panelCommands } = new Function(`${read("panel.js")}; return { panelCommands };`)();
 const syntax = new Function(`${read("syntax.js")}; return { languageOf, syntaxColors, tokenizeLine, WHOLE_FILE_LINES };`)();
@@ -291,6 +291,9 @@ test("diff rows expand tabs to the next four-column stop", () => {
     model.diffRows(["@@ -1 +1 @@", " old\ttext", "-gone\tline", "+new\tline"]).map((row) => row.text),
     ["@@ -1 +1 @@", "old text", "gone    line", "new line"],
   );
+  assert.equal(model.firstChangedLine(model.diffRows(["@@ -10,3 +20,3 @@", " ctx", "-gone", "+new"])), 21);
+  assert.equal(model.firstChangedLine(model.diffRows(["@@ -7 +6 @@", "-gone"])), 7);
+  assert.equal(model.firstChangedLine([]), 1);
 });
 
 test("full-file diff rows expand tabs too", async () => {
@@ -749,7 +752,7 @@ test("a handed-over patch, as from Branch PR, shows without reading Git's diff",
   const { mod, cx } = load(root, { props: { mode: "diff", space: "s", source, selection } });
   await cx.settle();
   assert.deepEqual(mod.rows.map((row) => row.text).filter((text) => text === "old" || text === "new"), ["old", "new"]);
-  assert.deepEqual(mod.head(), { title: "a.go", detail: "src · PR #5", icon: "mods/better-changes/icons/file.svg", add: 1, del: 1 });
+  assert.deepEqual(mod.head(), { title: "a.go", detail: "src · PR #5", icon: "mods/better-changes/icons/file.svg", add: 1, del: 1, micro: { file: `${root.replaceAll("\\", "/")}/src/a.go`, line: 1 } });
 });
 
 test("with Better Icons installed, the diff's head carries its full-colour icon", async () => {

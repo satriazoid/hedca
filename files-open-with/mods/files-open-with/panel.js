@@ -173,7 +173,6 @@ export default class Panel {
 
   // Right-click: which items apply (installed apps only), then the popup at the pointer.
   menu(path, dir, cx) {
-    if (window()?.platform !== "macos") return;
     const target = { path, dir, on: this.on };
     cx.spawn(async () => {
       const items = await available(target);

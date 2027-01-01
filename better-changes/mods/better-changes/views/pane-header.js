@@ -3,7 +3,7 @@
 // A layout turns it on with { "header": { "content": { "mod": "better-changes" } } }.
 import { div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, shared } from "herdr";
+import { panes, props, run, theme, home, shared, exec, notify } from "herdr";
 
 function programIcon(program, size, color) {
   if (!program?.icon) return null;
@@ -114,6 +114,28 @@ export const paneHeaderMethods = {
       .when(p.status === "done", (el) => el.child(div().size(7).flex_none().rounded(4).bg(t.done)))
       .when(Boolean(this.hovered), (el) =>
         el
+          .when(p.mod === "better-changes" && head?.micro, (el) =>
+            el.child(
+              div()
+                .id(`ph-micro-${pane}`)
+                .p(3)
+                .rounded(4)
+                .text_color(t.dim)
+                .hover((s) => s.bg(t.hover).text_color(t.foreground))
+                .tooltip(`Open in Micro at line ${head.micro.line}`)
+                .on_click((_e, cx) => {
+                  cx.stop_propagation();
+                  const micro = head.micro;
+                  exec("micro", [`+${micro.line}`, micro.file]).then(
+                    (r) => {
+                      if (r.code !== 0) notify({ title: "Micro", body: (r.stderr || r.stdout || "micro failed").trim() });
+                    },
+                    (e) => notify({ title: "Micro", body: `Cannot open in Micro (is micro on PATH?): ${e}` }),
+                  );
+                })
+                .child(svg("mods/better-changes/icons/external-link.svg").size(14)),
+            ),
+          )
           .when(p.mod === "better-changes", (el) => el.child(this.FullFileButton()))
           .child(
             this.paneButton(t, `ph-r-${pane}`, "split-right", "pane.split", {

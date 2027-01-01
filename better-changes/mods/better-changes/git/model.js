@@ -139,6 +139,14 @@ export function diffRows(lines) {
   });
 }
 
+// The first line a diff actually changes, for jumping an editor to the change.
+export function firstChangedLine(rows) {
+  const added = rows.find((r) => r.kind === "+");
+  if (added?.next) return added.next;
+  const removed = rows.find((r) => r.kind === "-");
+  return removed?.old ?? 1;
+}
+
 /**
  * Align each replacement block by position, not textual similarity. Missing
  * counterparts become blank cells. Never pair across context or hunk boundaries.

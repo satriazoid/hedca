@@ -4,8 +4,8 @@
 
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { props, closeOverlay, theme, exec, notify } from "herdr";
-import { ITEMS, argvOf } from "./items.js";
+import { props, closeOverlay, theme, exec, notify, window } from "herdr";
+import { ITEMS, argvOf, newFileCmd, deleteCmd } from "./items.js";
 
 // A plain class: main.js (the View) owns it and forwards init and render.
 export default class Menu {
@@ -23,12 +23,44 @@ export default class Menu {
     const p = props(), it = this.list()[i];
     if (!it) return;
     closeOverlay(p.overlay);
+    if (it.action) {
+      this.custom(it, p).then(
+        r => { if (r) notify({ title: it.label, body: r }); },
+        e => notify({ title: it.label, body: String(e), level: "error" }),
+      );
+      return;
+    }
     const [cmd, ...args] = argvOf(it, p.path);
     // Not awaited by the menu: Quick Look runs until its window is closed.
     exec(cmd, args).then(
       r => { if (r.code !== 0 && cmd !== "qlmanage") notify({ title: it.label, body: r.stderr.trim() || `Exited with ${r.code}`, level: "error" }); },
       e => notify({ title: it.label, body: String(e), level: "error" }),
     );
+  }
+
+  // Create and delete, handled here rather than as plain argv items.
+  async custom(it, p) {
+    const platform = window()?.platform;
+    if (it.action === "new-file") {
+      const dir = p.dir ? p.path : p.path.slice(0, p.path.lastIndexOf("/"));
+      const [cmd, ...args] = newFileCmd(dir, platform);
+      const r = await exec(cmd, args);
+      if (r.code !== 0) throw new Error(r.stderr.trim() || `Exited with ${r.code}`);
+      const created = r.stdout.trim().split("\n").at(-1);
+      if (!created) return null;
+      exec("micro", [created]).then(
+        mr => { if (mr.code !== 0) notify({ title: "Micro", body: mr.stderr.trim() || `Exited with ${mr.code}`, level: "error" }); },
+        e => notify({ title: "Micro", body: `Cannot open in Micro (is micro on PATH?): ${e}`, level: "error" }),
+      );
+      return `Created ${created.split("/").pop()}`;
+    }
+    if (it.action === "delete") {
+      const [cmd, ...args] = deleteCmd(p.path, p.dir, platform);
+      const r = await exec(cmd, args);
+      if (r.code !== 0) throw new Error(r.stderr.trim() || `Exited with ${r.code}`);
+      return platform === "windows" ? "Moved to the Recycle Bin" : "Moved to Trash";
+    }
+    return null;
   }
 
   render(cx) {
