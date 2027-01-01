@@ -67,7 +67,7 @@ class Tabs extends View {
     } catch {
       /* Ignore malformed saved preferences. */
     }
-    if (this.config().mode !== "overflow") {
+    if (this.config().mode !== "overflow" && this.config().mode !== "panel-menu") {
       // Synchronization can issue layout commands, so it must not run in render.
       this.syncPanel();
       cx.timer.every(300, () => {

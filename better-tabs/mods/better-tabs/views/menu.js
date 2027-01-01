@@ -8,6 +8,8 @@ import { menuHeight } from "./arrangement.js";
 import { DRAG_KEY } from "./drags.js";
 import { TEXT, Icon, DropLine } from "./ui.js";
 
+const PANEL_MENU_WIDTH = 170;
+
 export const menuMethods = {
   actionButton(entry, menu = false) {
     const t = theme();
@@ -42,7 +44,7 @@ export const menuMethods = {
           .child(label),
       )
       .when(dropHere, (el) => el.child(DropLine(drag.target.after)))
-      .when(active && entry.action?.type === "panel", (el) => el.child(this.hideButton(entry)))
+      .when(entry.action?.type === "panel", (el) => el.child(this.panelMenuButton(entry)))
       .when(menu, (el) => el.child(this.pinButton(entry)));
     return this.withActionEvents(button, entry, menu);
   },
@@ -69,11 +71,69 @@ export const menuMethods = {
       });
   },
 
-  // A small × on an open panel's button, as a tab's close button.
-  hideButton(entry) {
-    return this.simple(`hide-${entry.id}`, Icon("close", 12), `Hide ${entry.label ?? entry.id}`, () =>
-      run("layout.hide", { id: entry.action.container }),
+  // A small ⋮ on every panel button, opening a menu that hides or shows the panel.
+  panelMenuButton(entry) {
+    return this.simple(
+      `panel-menu-${entry.id}`,
+      Icon("more-vertical", 12),
+      `Show or hide ${entry.label ?? entry.id}`,
+      (event) => this.openPanelMenu(entry, event),
     ).on_mouse_up("left", (_e, cx) => cx.stop_propagation());
+  },
+
+  openPanelMenu(entry, event) {
+    const bounds = event?.bounds;
+    openOverlay({
+      ...(bounds
+        ? { at: { x: Math.max(0, bounds.x + bounds.width - PANEL_MENU_WIDTH), y: bounds.y + bounds.height + 6 } }
+        : {}),
+      mod: "better-tabs",
+      kind: "popup",
+      width: PANEL_MENU_WIDTH,
+      height: menuHeight(2),
+      props: { ...this.config(), mode: "panel-menu", panelEntry: entry, rememberPanels: false },
+    });
+  },
+
+  renderPanelMenu() {
+    const t = theme();
+    const entry = this.config().panelEntry ?? {};
+    const label = entry.label ?? entry.id ?? "panel";
+    const option = (id, text, commands) =>
+      h_flex()
+        .id(id)
+        .h(32)
+        .w_full()
+        .flex_none()
+        .px(8)
+        .items_center()
+        .rounded(6)
+        .text_size(TEXT.menu)
+        .text_color(t.foreground)
+        .cursor_pointer()
+        .accessibility_label(text)
+        .hover((s) => s.bg(t.hover))
+        .on_click((_e) => {
+          for (const [name, args] of commands) run(name, args);
+          closeOverlay(props().overlay);
+        })
+        .child(text);
+    const action = entry.action ?? {};
+    const optionList = v_flex().gap(2).children([
+      option("panel-menu-hide", `Hide ${label}`, [["layout.hide", { id: action.container }]]),
+      option("panel-menu-show", `Show ${label}`, [
+        ["layout.select", { stack: action.stack, child: action.target }],
+        ["layout.show", { id: action.container }],
+      ]),
+    ]);
+    return v_flex()
+      .id("panel-menu")
+      .w(PANEL_MENU_WIDTH)
+      .h(menuHeight(2))
+      .p(5)
+      .text_color(t.foreground)
+      .bg(t.popover)
+      .child(optionList);
   },
 
   pinButton(entry) {

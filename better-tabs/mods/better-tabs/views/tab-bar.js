@@ -187,6 +187,7 @@ export const tabBarMethods = {
   render() {
     if (this.config().view === "window-buttons") return this.renderWindowButtons(theme());
     if (this.config().mode === "overflow") return this.renderOverflow();
+    if (this.config().mode === "panel-menu") return this.renderPanelMenu();
     const t = theme();
     const bar = h_flex()
       .id("better-tabs-root")
