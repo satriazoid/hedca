@@ -172,6 +172,7 @@ export const sidebarMethods = {
                 id: `branch-${b.name}`,
                 icon: "git-branch",
                 label: b.name,
+                tooltip: b.name,
                 selected: b.current,
                 onClick: (cx) => this.switchBranch(b.name, cx),
               }),

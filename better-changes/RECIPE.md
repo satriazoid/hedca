@@ -8,7 +8,7 @@ A Git panel that looks like part of Herdr: a right sidebar with Changes and Comm
 
 The right sidebar starts at 368px, with radius 10 and a 1px `border`. Its 42px header holds two tab pills, 29px high with radius 7 and 12.8px text: the active one on `raised` with a `border` edge, the other plain in `muted`. **Changes** has a badge with the number of changed files, hidden at zero. **Commits** has a badge with the number of unpushed commits, shown at zero, and hidden only with no remote to compare with. Badges have 5px and 1px padding, radius 4, a `border` edge and 10px `muted` text. On the right are a refresh button and a ⋮ button, both 26px with radius 6.
 
-The ⋮ menu is a 200px popover on `popover` with radius 7 and two labelled groups of 31px rows: Changes (Flat, Tree) and Diff (Inline, Side by side), with a check on the chosen one.
+The ⋮ menu is a 200px popover on `popover` with radius 7 and two labelled groups of 31px rows: Changes (Flat, Tree) and Diff (Inline, Side by side), with a check on the chosen one. A row's label truncates with an ellipsis when it outgrows the popover; the branch menu rows tooltip the full branch name.
 
 The Changes tab lists groups in the order Conflicts, Staged, Unstaged, Committed. Conflicts has an `ansi1` label, and its rows show the kind ("both edited", "deleted by you") in 11px `ansi1` instead of counts, with no stage button. A group heading is 30px with a chevron, a medium 11px `muted` label and a badge, and every heading but the first has a 1px line above it. Committed says "not on <ref>" in `dim`. Staged has **− Unstage all** on the right and Unstaged has **+ Stage all**, in 11px `dim` text. An empty group is hidden.
 
@@ -16,7 +16,7 @@ File rows are 28px with radius 7. Flat shows a file icon, the name, its folder f
 
 Below the list, past a 1px line, is the commit box with 10px padding: an 84px text field with radius 8 and a border that turns `accent` on focus, then a 32px split button. The main part is `solid` when Commit is ready, and `raised` otherwise, including Amend, and the 30px chevron part opens a popover with Commit and Amend. In Amend mode a line in `working` warns that it rewrites the latest commit.
 
-The Commits tab shows groups with the same heading: the branch (unpushed), its remote branch, and on a feature branch `origin/HEAD`. The detail text beside a heading shows `origin/HEAD` when the branch tracks the default branch, the name it points to, and "N not pulled". Commit rows show the subject, author and age in 11px `dim`, and the short hash in the code font. Empty groups are hidden.
+The Commits tab shows groups with the same heading: the branch (unpushed), its remote branch, and on a feature branch `origin/HEAD`. A heading label truncates with an ellipsis when a long branch name outgrows the row. The detail text beside a heading shows `origin/HEAD` when the branch tracks the default branch, the name it points to, and "N not pulled". Commit rows show the subject, author and age in 11px `dim`, and the short hash in the code font. Empty groups are hidden.
 
 Opening a commit replaces the list: a 42px row with a back button, the short hash and, for a pushed commit on GitHub, an external-link button; then the subject, author and date, and the description; a 1px line; then a Changes heading with a badge and the commit's files in the chosen view.
 

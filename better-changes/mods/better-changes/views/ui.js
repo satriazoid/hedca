@@ -229,7 +229,8 @@ export function GroupHeader({
     )
     .child(
       div()
-        .flex_none()
+        .min_w(0)
+        .truncate()
         .font_medium()
         .when(danger, (el) => el.text_color(t.ansi1))
         .child(label),
@@ -440,7 +441,7 @@ export function MenuDivider() {
   return div().h(1).my(4).bg(t.border);
 }
 
-export function MenuOption({ id, icon, label, selected, onClick }) {
+export function MenuOption({ id, icon, label, selected, tooltip, onClick }) {
   const t = theme();
   return h_flex()
     .id(id)
@@ -450,13 +451,15 @@ export function MenuOption({ id, icon, label, selected, onClick }) {
     .gap(9)
     .items_center()
     .rounded(RADIUS.row)
+    .overflow_hidden()
     .cursor_pointer()
     .text_size(TEXT.menu)
     .role("menu_item_radio")
     .aria_selected(Boolean(selected))
+    .when(Boolean(tooltip), (el) => el.tooltip(tooltip))
     .hover((s) => s.bg(t.hover))
     .on_click((_e, cx) => onClick(cx))
     .child(Icon(icon, 14).text_color(t.muted))
-    .child(div().flex_1().child(label))
+    .child(div().flex_1().min_w(0).truncate().child(label))
     .when(selected, (el) => el.child(Icon("check", 14)));
 }

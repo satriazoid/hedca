@@ -49,7 +49,7 @@ It opens the panel, and selects it if it shares a stack such as Herdr's Files an
 - **Syntax colours** in diffs: keywords, strings, comments, numbers, constants, function calls, types, Vue/HTML/JSX tags and attributes, and JSON/YAML keys. A block comment or template string stays coloured on the lines after it. The sign and a tinted background mark added and removed lines.
 - **Commits** lists history, grouped by your branch and its remote, and opens any commit's description and changed files, with a link to GitHub for commits already pushed to an `origin` on GitHub. A commit's header also copies its hash and soft-resets to it (`git reset --soft`), keeping its changes staged.
 - **Stash**, at the top of Commits: **Stash changes** puts the working tree aside in one click; each entry applies (keeps the stash) or drops it.
-- The **branch button** in the header switches branch without a terminal. Git refuses the switch when your changes would be overwritten; the error is shown instead.
+- The **branch button** in the header switches branch without a terminal. Long branch names truncate with an ellipsis in its menu and in the Commits headings; hovering a menu row shows the full name. Git refuses the switch when your changes would be overwritten; the error is shown instead.
 - A commit box with **Commit** and **Amend**.
 - **Refresh**: the refresh button rereads Git at once. Git is also read every `refresh.status`, and local repositories are watched.
 - Local and remote spaces: Git and file reads run on the space's own machine.
