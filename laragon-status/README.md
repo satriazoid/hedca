@@ -12,7 +12,7 @@ Follow [RECIPE.md](RECIPE.md). The agent copies `mods/laragon-status/` into the 
 
 ## Use
 
-The button shows how many services are running. Click it for the popup: Apache, MySQL, PostgreSQL, Nginx, Redis and Memcached, each only when its binary is installed under the Laragon path, with Start, Stop and Restart buttons. Status refreshes every 5 seconds.
+The button shows how many services are running. Click it for the popup: Apache, MySQL, PostgreSQL, Nginx, Redis and Memcached, each only when its binary is installed under the Laragon path, with Start, Stop and Restart buttons. A clicked action flips the dot at once and names the action in its row until the service is confirmed, so several services can be started or stopped together. Status refreshes every 5 seconds and again right after each action.
 
 ## Settings
 

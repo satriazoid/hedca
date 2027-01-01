@@ -28,7 +28,8 @@ export default class LaragonStatus extends View {
   init(_props, cx) {
     this.popup = props()?.view === "popup" || Boolean(props()?.overlay);
     this.settings = DEFAULT_SETTINGS;
-    this.busy = false;
+    this.scanning = false;
+    this.pending = new Set();
     cx.spawn(async (cx) => {
       const { settings: loaded } = await loadSettings("laragon-status", DEFAULT_SETTINGS);
       this.settings = loaded;
@@ -40,42 +41,60 @@ export default class LaragonStatus extends View {
     cx.timer.every(POLL_MS, (cx) => this.scan(cx));
   }
 
+  async fetchStatus() {
+    const r = await exec("node", ["-e", statusScript(this.settings.servicesPath, this.settings.laragonPath)]);
+    if (r.code !== 0) throw new Error((r.stderr || r.stdout || "node failed").trim());
+    const services = parseStatus(r.stdout);
+    if (!services.length) throw new Error("No Laragon services found under " + this.settings.laragonPath);
+    const next = { services, error: null, at: Date.now() };
+    if (JSON.stringify(next.services) !== JSON.stringify(data().services)) setShared(SHARED_KEY, next);
+  }
+
+  async refresh(cx) {
+    try {
+      await this.fetchStatus();
+    } catch (e) {
+      if (!data().error) setShared(SHARED_KEY, { services: data().services, error: String(e), at: Date.now() });
+    }
+  }
+
   scan(cx) {
-    if (this.busy || this.popup) return;
-    this.busy = true;
+    if (this.scanning || this.popup) return;
+    this.scanning = true;
     cx.spawn(async (cx) => {
-      try {
-        const r = await exec("node", ["-e", statusScript(this.settings.servicesPath, this.settings.laragonPath)]);
-        if (r.code !== 0) throw new Error((r.stderr || r.stdout || "node failed").trim());
-        const services = parseStatus(r.stdout);
-        if (!services.length) throw new Error("No Laragon services found under " + this.settings.laragonPath);
-        const next = { services, error: null, at: Date.now() };
-        if (JSON.stringify(next.services) !== JSON.stringify(data().services)) setShared(SHARED_KEY, next);
-      } catch (e) {
-        if (!data().error) setShared(SHARED_KEY, { services: data().services, error: String(e), at: Date.now() });
-      } finally {
-        this.busy = false;
-        cx.notify();
-      }
+      await this.refresh(cx);
+      this.scanning = false;
+      cx.notify();
     });
   }
 
   act(action, id, cx) {
-    if (this.busy) return;
-    this.busy = true;
+    const key = `${action}:${id}`;
+    if (this.pending.has(key)) return;
+    this.pending.add(key);
+    const d = data();
+    if (!d.error && d.services.length) {
+      const state = action === "stop" ? "stopped" : "running";
+      const services = d.services.map((s) => (s.id === id ? { ...s, state } : s));
+      setShared(SHARED_KEY, { services, error: null, at: Date.now() });
+    }
     cx.notify();
     cx.spawn(async (cx) => {
       try {
         const r = await exec("node", ["-e", actionScript(this.settings.servicesPath, this.settings.laragonPath, action, id)]);
         if (r.code !== 0) throw new Error((r.stderr || r.stdout || "node failed").trim());
-        this.scan(cx);
       } catch (e) {
         notify({ title: "Laragon", body: `${action} ${id} failed: ${e}`, level: "error" });
-      } finally {
-        this.busy = false;
-        cx.notify();
       }
+      await this.refresh(cx);
+      this.pending.delete(key);
+      cx.notify();
     });
+  }
+
+  pendingAction(id) {
+    for (const key of this.pending) if (key.endsWith(`:${id}`)) return key.slice(0, key.indexOf(":"));
+    return null;
   }
 
   open() {
@@ -167,6 +186,7 @@ export default class LaragonStatus extends View {
   }
 
   serviceRow(service, t) {
+    const pending = this.pendingAction(service.id);
     const action = (name, label) =>
       div()
         .id(`laragon-${name}-${service.id}`)
@@ -177,7 +197,7 @@ export default class LaragonStatus extends View {
         .items_center()
         .rounded(5)
         .text_size(12)
-        .text_color(t.muted)
+        .text_color(pending ? t.dim : t.muted)
         .cursor_pointer()
         .hover((s) => s.bg(t.hover).text_color(t.foreground))
         .on_click((_e, cx) => { cx.stop_propagation(); this.act(name, service.id, cx); })
@@ -193,7 +213,7 @@ export default class LaragonStatus extends View {
       .border_color(t.border)
       .child(dot(service.state, t))
       .child(div().flex_1().min_w(0).truncate().child(service.label))
-      .child(div().text_size(12).text_color(t.dim).child(service.state))
+      .child(div().text_size(12).text_color(t.dim).child(pending ? `${pending}…` : service.state))
       .child(action("start", "Start"))
       .child(action("stop", "Stop"))
       .child(action("restart", "Restart"));
