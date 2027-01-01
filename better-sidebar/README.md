@@ -26,7 +26,7 @@ The right panel toggle is its own block, so it needs the layout to hold the tab 
 ```json
 { "id": "tabs-row", "type": "row", "size": { "px": 42 }, "children": [
   { "id": "tabs", "type": "block", "window_drag": true, "content": { "mod": "better-tabs" } },
-  { "id": "panel-toggle", "type": "block", "size": { "px": 36 }, "content": { "mod": "better-sidebar", "props": { "view": "panel-toggle" } } }
+  { "id": "panel-toggle", "type": "block", "size": { "px": 68 }, "content": { "mod": "better-sidebar", "props": { "view": "panel-toggle" } } }
 ] }
 ```
 
@@ -54,7 +54,7 @@ Cmd-click a PR number to open it on GitHub.
 - **Sort spaces** from the icon beside the plus: **Manual** is Herdr's own order, the one you drag; **Recent** puts the space where something last changed first; **Name** sorts A to Z. A worktree stays under its main space, which sorts by the latest change in either. Dragging works only in Manual. The choice is remembered.
 - The number keys follow Herdr's own order, with the worktrees under their main checkout, as Herdr's sidebar does. They do not follow **Recent** or **Name**, where the list shows another order; use the agent keys, which do follow the list.
 
-A space's branch and PR describe its **first terminal's live directory**, falling back to the space's folder—matching Herdr's space naming and worktree grouping. Switching to a different terminal tab does not change that rule.
+A space's branch and PR describe its **first terminal's live directory**, falling back to the space's folder, matching Herdr's space naming and worktree grouping. Switching to a different terminal tab does not change that rule.
 
 ### Agents
 
@@ -88,6 +88,8 @@ The full-window demo above predates this footer alignment.
 ### Right panel toggle
 
 The panel icon at the far right of the tab bar hides or shows the right panel without changing its selected view. It is dim while the panel is hidden. **Cmd+Shift+B** does the same once you merge `keys.json` (see Install).
+
+Beside it, a ⋮ opens the panel menu: one row per panel (Files, Changes, PRs, Issues, whatever the tab bar's Better Tabs block declares), with a check on the one that's open. Clicking a row hides that panel, or shows it when it isn't the open one.
 
 ### PR discovery and limits
 
@@ -126,7 +128,8 @@ One mod draws five blocks. `props.view` picks which:
 | `lists` | None | Spaces and agents in one block, under Spaces and Agents tabs (or stacked with `combined` off). Estro uses this. |
 | `agents` | None | The agents list with its grouping choices. |
 | `footer` | None | The one-line footer. Give its block a 37px height. |
-| `panel-toggle` | `target`: the layout node to toggle, default `panel` | A 36px button that runs `layout.toggle` on the target. |
+| `panel-toggle` | `target`: the layout node to toggle, default `panel` | A 68px block with a ⋮ that opens the panel menu, and a panel-right button that runs `layout.toggle` on the target. |
+| `panel-menu` | None | The panel menu's popup, opened by the `panel-toggle` view's ⋮. |
 
 Command: `better-sidebar.toggle-panel` toggles the target, only while a `panel-toggle` block is in the layout.
 
@@ -138,7 +141,7 @@ In `mods/better-sidebar/`:
 
 - `main.js`: picks the part a block draws, from `view` in its props. `settings.js`: shared with the other mods.
 - `git/checkouts.js`: reading a space's checkout. `git/pr-status.js`: GitHub discovery, PR appearance, caching, and stale-result handling.
-- `views/spaces.js`, `views/agents.js`, `views/footer.js`, `views/panel-toggle.js`: the parts. `views/ui.js`: the design kit, Herdr's sizes and small components, with only what this mod uses.
+- `views/spaces.js`, `views/agents.js`, `views/footer.js`, `views/panel-toggle.js`, `views/panel-menu.js`: the parts. `views/ui.js`: the design kit, Herdr's sizes and small components, with only what this mod uses.
 - `icons/`: this mod's icons.
 - `sync.sh`: copies the mod into Herdr, which reloads it. A symlink loads the code but not the icons. It keeps the `settings` block of the installed `mod.json`, so your settings survive a sync.
 - `tests/spaces.test.cjs`, `tests/agents.test.cjs` and `tests/lists.test.cjs`: isolated Herdr/GPUI stand-ins for discovery, polling, races, grouping, rendering, and packaging.

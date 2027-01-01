@@ -480,53 +480,11 @@ test("dragging an overflow entry out closes the menu and allows insertion back o
   assert.equal(bar.calls.length, 0);
 });
 
-test("every panel button carries a ⋮ that opens a hide and show menu", () => {
+test("panel buttons carry no hide button of their own", () => {
   const h = harness();
   const el = h.tabs.render(h.cx);
-  const fileMenu = h.find(el, "panel-menu-files");
-  const changesMenu = h.find(el, "panel-menu-changes");
-  assert.ok(fileMenu, "⋮ on the Files button while its panel is open");
-  assert.ok(changesMenu, "⋮ on the Changes button, even while its panel is closed");
-  assert.equal(fileMenu.attrs.tooltip[0], "Show or hide Files");
-  fileMenu.handlers.on_click({ bounds: { x: 900, y: 0, width: 70, height: 30 } }, h.cx);
-  const popup = h.calls.at(-1).overlay;
-  assert.equal(popup.mod, "better-tabs");
-  assert.equal(popup.props.mode, "panel-menu");
-  assert.equal(popup.props.panelEntry.id, "files");
-});
-
-test("a hidden panel's button still carries the ⋮ so it can be shown", () => {
-  const h = harness();
-  h.tree.children[0].hidden = true;
-  const el = h.tabs.render(h.cx);
-  assert.ok(h.find(el, "panel-menu-files"), "⋮ stays on the button while the panel is hidden");
-});
-
-test("the panel menu hides the panel, or selects and shows its target", () => {
-  const entry = {
-    id: "changes",
-    label: "Changes",
-    action: { type: "panel", container: "panel", stack: "panel-body", target: "changes" },
-  };
-  const menu = harness({ mode: "panel-menu", overlay: "pm1", panelEntry: entry });
-  const root = menu.tabs.render(menu.cx);
-  assert.equal(root.attrs.w[0], 170);
-  const hide = menu.find(root, "panel-menu-hide");
-  const show = menu.find(root, "panel-menu-show");
-  assert.ok(hide, "Hide option");
-  assert.ok(show, "Show option");
-  hide.handlers.on_click({}, menu.cx);
-  assert.deepEqual(plain(menu.calls), [
-    { name: "layout.hide", args: { id: "panel" } },
-    { close: "pm1" },
-  ]);
-  menu.calls.length = 0;
-  show.handlers.on_click({}, menu.cx);
-  assert.deepEqual(plain(menu.calls), [
-    { name: "layout.select", args: { stack: "panel-body", child: "changes" } },
-    { name: "layout.show", args: { id: "panel" } },
-    { close: "pm1" },
-  ]);
+  assert.equal(h.find(el, "hide-files"), undefined, "no × on the open panel's button");
+  assert.equal(h.find(el, "hide-changes"), undefined);
 });
 
 test("toolbar arrangements are kept per layout", () => {

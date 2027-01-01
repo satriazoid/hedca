@@ -89,7 +89,10 @@ function read(file) {
 
 function load(h, file, name) {
   if (!h.kitLoaded) {
-    vm.runInContext(read("settings.js") + read("defaults.js") + read("views/find-node.js") + read("views/ui.js"), h.context);
+    vm.runInContext(
+      read("settings.js") + read("defaults.js") + read("views/find-node.js") + read("views/ui.js"),
+      h.context,
+    );
     h.kitLoaded = true;
   }
   const source = read(file);
@@ -104,6 +107,7 @@ const find = (node, id) =>
   node?.id === id ? node : node?.nodes?.map((n) => find(n, id)).find(Boolean);
 const strings = (node) =>
   typeof node === "string" ? node : (node?.nodes ?? []).map(strings).join(" ");
+const plain = (value) => JSON.parse(JSON.stringify(value));
 const cx = { timer: { every() {} }, notify() {}, stop_propagation() {}, focus_handle: () => ({}), spawn() {} };
 
 function agents(sort) {
@@ -324,13 +328,37 @@ test("Mod settings sits after Settings and opens Better Config, when it's instal
 
 test("the panel toggle hides the right panel by click and key, and names what it will do", async () => {
   const h = harness("panel-toggle");
+  load(h, "views/panel-menu.js", "PanelMenu");
   const toggle = load(h, "views/panel-toggle.js", "PanelToggle");
   const spawned = [];
   toggle.init({}, { spawn: (fn) => spawned.push(fn()) });
-  h.live.root = { id: "root", children: [{ id: "panel", hidden: false }] };
-  find(toggle.render(), "panel-toggle").handlers.click({}, cx);
+  h.live.root = {
+    id: "root",
+    children: [
+      {
+        id: "tabs",
+        content: {
+          mod: "better-tabs",
+          props: {
+            buttons: [
+              { id: "files", label: "Files", action: { type: "panel", container: "panel", stack: "panel-body", target: "files" } },
+            ],
+          },
+        },
+      },
+      { id: "panel", hidden: false, children: [{ id: "panel-body", active: "files", children: [{ id: "files" }] }] },
+    ],
+  };
+  const bar = toggle.render();
+  assert.ok(find(bar, "panel-toggle"), "the arrow button");
+  assert.ok(find(bar, "panel-menu"), "the ⋮ beside the arrow");
+  find(bar, "panel-toggle").handlers.click({}, cx);
   assert.deepEqual({ ...h.commands[0] }, { name: "layout.toggle", args: h.commands[0].args });
   assert.equal(h.commands[0].args.id, "panel");
+  find(bar, "panel-menu").handlers.click({}, cx);
+  assert.equal(h.overlays.at(-1).mod, "better-sidebar");
+  assert.equal(h.overlays.at(-1).kind, "popup");
+  assert.equal(h.overlays.at(-1).props.view, "panel-menu");
   h.live.commands.shift()("toggle-panel");
   await new Promise(setImmediate);
   assert.equal(h.commands.length, 2, "the key command does the same");
@@ -341,6 +369,39 @@ test("the panel toggle hides the right panel by click and key, and names what it
   assert.ok(find(toggle.render(), "panel-toggle"));
   h.live.root = { id: "root", children: [] };
   assert.equal(find(toggle.render(), "panel-toggle"), undefined, "no panel, no button");
+});
+
+test("the panel menu hides the open panel and shows a hidden one", () => {
+  const h = harness("panel-menu");
+  const menu = load(h, "views/panel-menu.js", "PanelMenu");
+  h.live.root = {
+    id: "root",
+    children: [
+      {
+        id: "tabs",
+        content: {
+          mod: "better-tabs",
+          props: {
+            buttons: [
+              { id: "files", label: "Files", action: { type: "panel", container: "panel", stack: "panel-body", target: "files" } },
+              { id: "changes", label: "Changes", action: { type: "panel", container: "panel", stack: "panel-body", target: "changes" } },
+            ],
+          },
+        },
+      },
+      { id: "panel", hidden: false, children: [{ id: "panel-body", active: "files", children: [{ id: "files" }, { id: "changes" }] }] },
+    ],
+  };
+  const tree = menu.render();
+  const rows = ["panel-menu-files", "panel-menu-changes"].map((id) => find(tree, id));
+  assert.ok(rows.every(Boolean), "a row per panel button");
+  assert.match(strings(tree), /Files/);
+  assert.match(strings(tree), /Changes/);
+  rows[0].handlers.click({}, cx);
+  assert.deepEqual(plain(h.commands[0]), { name: "layout.hide", args: { id: "panel" } });
+  rows[1].handlers.click({}, cx);
+  assert.deepEqual(plain(h.commands[1]), { name: "layout.select", args: { stack: "panel-body", child: "changes" } });
+  assert.deepEqual(plain(h.commands[2]), { name: "layout.show", args: { id: "panel" } });
 });
 
 test("agent_name: title names a row by the terminal's live title, falling back to its tab's name", async () => {

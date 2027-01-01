@@ -579,6 +579,7 @@ test("package is standalone with local icons and no layout or helper dependency"
     "views/agents.js",
     "views/footer.js",
     "views/panel-toggle.js",
+    "views/panel-menu.js",
     "views/ui.js",
   ]
     .map((file) => fs.readFileSync(path.join(runtime, file), "utf8"))
@@ -599,6 +600,7 @@ test("package is standalone with local icons and no layout or helper dependency"
     "chevron-right",
     "plus",
     "panel-right",
+    "more-vertical",
     "clock",
     "layers",
     "git-branch",

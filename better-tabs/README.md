@@ -1,6 +1,6 @@
 # Better Tabs
 
-A tab bar for [Herdr Desktop](https://herdr.dev/): tabs you can drag, that wrap onto more lines when they don't fit and name themselves after what runs in them, and a toolbar for your panels where each panel button carries a ⋮ that hides or shows its panel.
+A tab bar for [Herdr Desktop](https://herdr.dev/): tabs you can drag, that wrap onto more lines when they don't fit and name themselves after what runs in them, and a toolbar for your panels.
 
 ![Better Tabs in Herdr](preview.png)
 
@@ -8,7 +8,7 @@ A tab bar for [Herdr Desktop](https://herdr.dev/): tabs you can drag, that wrap 
 
 1. Install with the prompt below. It takes the place of your tab bar.
 2. Press and hold a tab, then drag it to reorder. Open enough tabs and they wrap onto a second line.
-3. Click a panel button to open its panel, or use its ⋮ menu to hide and show it.
+3. Click a panel button to open its panel.
 
 ## Install
 
@@ -31,7 +31,7 @@ No requirements. The mod runs no programs and reaches no network. It runs Herdr 
 - **Tabs name themselves** and keep up: an agent by its useful live title, or its name when the title is generic; a shell by its folder; another program by its name (Neovim). Your own names stay, and renaming a tab to nothing hands it back.
 - Program icons, a spinner while working, and a dot when blocked or done.
 - **Drag panel buttons** (Files, Changes and any you add) to reorder them, the same way.
-- **The ⋮ on a panel button:** every panel button (Files, Changes and any you add) carries a small ⋮. Click it for a menu that hides the panel, or selects and shows it. Clicking the button itself still toggles the panel.
+- **Panel buttons:** each button toggles its panel. Hiding a panel and showing it again is done from Better Sidebar's panel-toggle ⋮ menu, which lists every panel.
 - **⋮ when the bar is narrow:** panel buttons that do not fit move behind ⋮ instead of vanishing. Click one in the menu to use it, drag it back out, or click its pin to bring it to the front of the toolbar.
 - Each space remembers which panel it had open.
 - Window controls where the system needs them.
