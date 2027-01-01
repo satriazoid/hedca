@@ -141,13 +141,12 @@ export default class RecentFiles extends View {
       .size_full()
       .flex_none()
       .px(8)
-      .pt(2)
-      .gap(2)
       .bg(t.chrome)
+      .text_size(13)
       .child(
         h_flex()
           .id("recent-open")
-          .h(30)
+          .h(34)
           .w_full()
           .flex_none()
           .px(8)
@@ -172,7 +171,7 @@ export default class RecentFiles extends View {
           )
           .child(svg("mods/recent-files/clock.svg").size(16).flex_none().text_color(t.accent))
           .when(!collapsed, (el) =>
-            el.child(div().flex_1().min_w(0).truncate().text_size(13).child("Recent")),
+            el.child(div().flex_1().min_w(0).truncate().child("Recent")),
           ),
       )
       .child(

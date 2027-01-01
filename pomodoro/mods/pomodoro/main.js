@@ -37,6 +37,7 @@ function activeFolder() {
 
 export default class Pomodoro extends View {
   init(_props, cx) {
+    this.width = Infinity;
     this.panel = props()?.view === "panel" || Boolean(props()?.overlay);
     this.settings = DEFAULT_SETTINGS;
     this.git = null;
@@ -139,15 +140,17 @@ export default class Pomodoro extends View {
   renderButton() {
     const t = theme();
     const s = state();
+    const collapsed = this.width < 160;
     const left = formatClock(remainingMs(s, Date.now()));
     const label = s.mode === "idle" ? "Pomodoro" : `${s.mode === "break" ? "Break" : "Focus"} ${left}`;
     return v_flex()
       .id("pomodoro")
       .size_full()
       .px(8)
-      .pt(2)
+      .pt(1)
       .bg(t.chrome)
       .text_size(13)
+      .on_size_change((size, cx) => { if (size.width !== this.width) { this.width = size.width; cx.notify(); } })
       .child(
         h_flex()
           .id("pomodoro-button")
@@ -160,13 +163,14 @@ export default class Pomodoro extends View {
           .rounded(7)
           .cursor_pointer()
           .text_color(s.mode === "idle" ? t.muted : t.foreground)
-          .hover((st) => st.bg(t.hover))
+          .hover((st) => st.bg(t.hover).text_color(t.foreground))
+          .when(collapsed, (el) => el.justify_center().px(0))
           .role("button")
           .accessibility_label("Open Pomodoro")
           .tooltip("Open Pomodoro")
           .on_click(() => this.openPanel())
           .child(icon(16).flex_none().text_color(t.accent))
-          .child(div().flex_1().min_w(0).truncate().child(label)),
+          .when(!collapsed, (el) => el.child(div().flex_1().min_w(0).truncate().child(label))),
       );
   }
 
