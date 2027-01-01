@@ -101,7 +101,7 @@ export default class LaragonStatus extends View {
       .size_full()
       .px(8)
       .items_center()
-      .justify_start()
+      .justify_end()
       .bg(t.chrome)
       .border_t(1)
       .border_color(t.border)
