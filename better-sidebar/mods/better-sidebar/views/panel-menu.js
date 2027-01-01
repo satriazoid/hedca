@@ -37,6 +37,8 @@ function isShown(action, root) {
 }
 
 export class PanelMenu {
+  init() {}
+
   render() {
     const t = theme();
     const root = layout();

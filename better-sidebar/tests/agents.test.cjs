@@ -374,6 +374,7 @@ test("the panel toggle hides the right panel by click and key, and names what it
 test("the panel menu hides the open panel and shows a hidden one", () => {
   const h = harness("panel-menu");
   const menu = load(h, "views/panel-menu.js", "PanelMenu");
+  menu.init({}, cx);
   h.live.root = {
     id: "root",
     children: [
