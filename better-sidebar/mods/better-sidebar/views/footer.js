@@ -3,7 +3,7 @@
 // opens Better Config, and shows only when that mod is installed.
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { theme, run, updates, readTextFile, appHome } from "herdr";
+import { theme, run, updates, readTextFile, appHome, openOverlay } from "herdr";
 import { Icon, SIZE } from "./ui.js";
 
 export class Footer {
@@ -59,6 +59,22 @@ export class Footer {
           this.button("mod-settings", "Mod settings", () => run("mod.open", { name: "better-config" }), t, [
             Icon("sliders"),
           ]),
+        ),
+      )
+      .child(
+        this.button(
+          "notes",
+          "Notes",
+          () =>
+            openOverlay({
+              mod: "better-sidebar",
+              kind: "dialog",
+              width: 640,
+              height: 560,
+              props: { view: "notes" },
+            }),
+          t,
+          [Icon("note", 15)],
         ),
       )
       // The gap that puts Add machine at the right end of the line.
