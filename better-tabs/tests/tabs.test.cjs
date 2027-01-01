@@ -105,7 +105,7 @@ function harness(config = {}) {
     ]
       .map(load)
       .join("\n") +
-      "\nglobalThis.api = {execute, buttons, isActive, find, toolbarActions, toolbarPreferences, placeToolbarAction, tabMoveIndex, planNames, folderName, cleanName};",
+      "\nglobalThis.api = {execute, buttons, isActive, find, toolbarPartition, toolbarPreferences, placeToolbarAction, tabMoveIndex, planNames, folderName, cleanName};",
     context,
   );
   const cx = {
@@ -339,17 +339,22 @@ test("toolbar actions keep their saved order and drop before or after each other
   ];
   let saved = h.placeToolbarAction(entries, {}, "b");
   assert.deepEqual(
-    plain(h.toolbarActions(entries, saved, 3)).map((entry) => entry.id),
+    plain(h.toolbarPartition(entries, saved, 3).visible).map((entry) => entry.id),
     ["b", "z", "a"],
   );
   saved = h.placeToolbarAction(entries, saved, "a", "b", true);
   assert.deepEqual(
-    plain(h.toolbarActions(entries, saved, 3)).map((entry) => entry.id),
+    plain(h.toolbarPartition(entries, saved, 3).visible).map((entry) => entry.id),
     ["b", "a", "z"],
   );
+  const part = h.toolbarPartition(entries, saved, 1);
   assert.deepEqual(
-    plain(h.toolbarActions(entries, saved, 1)).map((entry) => entry.id),
+    plain(part.visible).map((entry) => entry.id),
     ["b"],
+  );
+  assert.deepEqual(
+    plain(part.overflow).map((entry) => entry.id),
+    ["a", "z"],
   );
   assert.deepEqual(plain(h.toolbarPreferences({ order: ["x", "x", null], pinned: ["old"] })), {
     order: ["x"],
@@ -379,7 +384,96 @@ test("dragging a toolbar action before another reorders the toolbar", () => {
   );
   bar.find(toolbar, "action-a").handlers["on_mouse_up:left"]({}, bar.cx);
   assert.deepEqual(
-    plain(bar.tabs.toolbar()).map((entry) => entry.id),
+    plain(bar.tabs.toolbar().visible).map((entry) => entry.id),
+    ["b", "a"],
+  );
+  assert.equal(bar.calls.length, 0);
+});
+
+test("actions that do not fit go behind ⋮ instead of disappearing, and ⋮ is absent when they fit", () => {
+  const entries = ["a", "b", "c"].map((id) => ({
+    id,
+    label: id,
+    action: { type: "command", name: "tab.new" },
+  }));
+  const wide = harness({ buttons: entries });
+  assert.equal(wide.find(wide.tabs.render(wide.cx), "actions-more"), undefined);
+
+  const h = harness({ buttons: entries });
+  h.tabs.width = 450; // Room for one button.
+  const el = h.tabs.render(h.cx);
+  assert.ok(h.find(el, "action-a"));
+  assert.equal(h.find(el, "action-b"), undefined);
+  h.find(el, "actions-more").handlers.on_click({}, h.cx);
+  const popup = h.calls.at(-1).overlay;
+  assert.equal(popup.mod, "better-tabs");
+  assert.equal(popup.props.mode, "overflow");
+  assert.deepEqual(
+    plain(popup.props.buttons).map((b) => b.id),
+    ["b", "c"],
+  );
+
+  const menu = harness({ ...popup.props, overlay: "overlay1" });
+  assert.equal(menu.timers.length, 0);
+  const root = menu.tabs.render(menu.cx);
+  assert.equal(root.attrs.w[0], popup.width);
+  assert.ok(menu.find(root, "action-b"));
+  menu.find(root, "action-b").handlers.on_click({}, menu.cx);
+  assert.equal(menu.calls[0].close, "overlay1");
+  assert.equal(menu.calls[1].name, "tab.new");
+});
+
+test("the ⋮ menu's pin brings an action back to the front of the toolbar", () => {
+  const entries = ["z", "a"].map((id) => ({
+    id,
+    label: id,
+    action: { type: "command", name: "app.palette" },
+  }));
+  const menu = harness({ mode: "overflow", overlay: "popup", buttons: [entries[1]], allButtons: entries });
+  const el = menu.tabs.render(menu.cx);
+  menu.find(el, "pin-a").handlers.on_click({}, menu.cx);
+  assert.equal(menu.tabs.preferences().order[0], "a");
+  assert.equal(menu.calls.at(-1).close, "popup");
+  assert.equal(
+    menu.calls.some((call) => call.name),
+    false,
+  );
+});
+
+test("dragging an overflow entry out closes the menu and allows insertion back on the toolbar", () => {
+  const entries = ["a", "b"].map((id) => ({
+    id,
+    label: id,
+    action: { type: "command", name: "app.palette" },
+  }));
+  const menu = harness({
+    mode: "overflow",
+    overlay: "popup",
+    buttons: [entries[1]],
+    allButtons: entries,
+  });
+  const el = menu.tabs.render(menu.cx);
+  menu
+    .find(el, "action-b")
+    .handlers["on_mouse_down:left"]({ position: { x: 900, y: 90 } }, menu.cx);
+  menu.find(el, "actions-menu").handlers.on_hover(false, menu.cx);
+  assert.equal(menu.calls.at(-1).close, "popup");
+  assert.equal(menu.tabs.actionDrag().active, true);
+
+  const bar = harness({ buttons: entries });
+  Object.assign(bar.data, menu.data);
+  const toolbar = bar.tabs.render(bar.cx);
+  bar.find(toolbar, "action-a").handlers.on_mouse_move(
+    {
+      position: { x: 850, y: 15 },
+      local_position: { x: 5 },
+      bounds: { x: 845, y: 0, width: 70, height: 30 },
+    },
+    bar.cx,
+  );
+  bar.find(toolbar, "action-a").handlers["on_mouse_up:left"]({}, bar.cx);
+  assert.deepEqual(
+    plain(bar.tabs.toolbar().visible).map((entry) => entry.id),
     ["b", "a"],
   );
   assert.equal(bar.calls.length, 0);
@@ -432,6 +526,8 @@ test("errors become notifications and shipped package has no Factory dependency"
     "win-min",
     "win-max",
     "win-restore",
+    "more-vertical",
+    "pin",
   ])
     assert.ok(fs.existsSync(path.join(root, `icons/${asset}.svg`)));
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, "mod.json"))).place, "none");

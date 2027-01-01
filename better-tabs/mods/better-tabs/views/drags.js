@@ -1,7 +1,7 @@
 // Dragging tabs and toolbar actions. GPUI gives pointer events, not a drag payload:
 // the source keeps its slot, a copy follows the pointer, and a line shows where it
 // would land. Nothing moves until release.
-import { spaces, run, shared, setShared } from "herdr";
+import { spaces, run, shared, setShared, closeOverlay, props } from "herdr";
 import { duration } from "../settings.js";
 import { tabMoveIndex } from "../actions/toolbar.js";
 
@@ -85,7 +85,7 @@ export const dragMethods = {
       : null;
   },
 
-  beginActionDrag(entry, event, cx) {
+  beginActionDrag(entry, event, cx, fromMenu) {
     cx.stop_propagation();
     this.tabDrag = null;
     const point = event.position ?? { x: 0, y: 0 };
@@ -97,6 +97,7 @@ export const dragMethods = {
       start: point,
       point,
       active: false,
+      fromMenu,
       pressedAt: Date.now(),
       at: Date.now(),
       target: null,
@@ -141,10 +142,18 @@ export const dragMethods = {
     // The click generated after a reorder must not also activate its button.
     this.ignoreClickUntil = Date.now() + 300;
     const entry = this.entries().find((item) => item.id === drag.id);
-    if (entry && drag.target?.kind === "toolbar")
+    if (entry && this.config().mode !== "overflow" && drag.target?.kind === "toolbar")
       this.pinAction(entry, drag.target.id, drag.target.after);
     cx.notify();
     return true;
+  },
+
+  leaveMenu(_cx) {
+    const drag = this.actionDrag();
+    if (!drag?.fromMenu) return;
+    // Closing the popup on drag-out exposes the real toolbar as a drop surface.
+    setShared(DRAG_KEY, { ...drag, active: true, at: Date.now(), target: null });
+    closeOverlay(props().overlay);
   },
 
   cancelDrags(cx) {

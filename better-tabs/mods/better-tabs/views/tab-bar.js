@@ -186,6 +186,7 @@ export const tabBarMethods = {
 
   render() {
     if (this.config().view === "window-buttons") return this.renderWindowButtons(theme());
+    if (this.config().mode === "overflow") return this.renderOverflow();
     const t = theme();
     const bar = h_flex()
       .id("better-tabs-root")
@@ -256,7 +257,7 @@ export const tabBarMethods = {
   },
 
   renderToolbar(t) {
-    const visible = this.toolbar();
+    const { visible, overflow } = this.toolbar();
     const toolbar = h_flex()
       .id("action-toolbar")
       .h(TAB_HEIGHT)
@@ -283,7 +284,18 @@ export const tabBarMethods = {
       group = entry.group;
       toolbar.child(this.actionButton(entry));
     }
+    if (overflow.length) toolbar.child(this.moreButton(overflow));
     return toolbar;
+  },
+
+  // The ⋮: shown only when actions overflow a narrow bar, and lists the rest.
+  moreButton(overflow) {
+    return this.simple("actions-more", Icon("more-vertical", 16), "More actions", () =>
+      this.openActions(overflow),
+    ).on_mouse_down("left", (event, cx) => {
+      cx.stop_propagation();
+      this.moreBounds = event.bounds ?? this.moreBounds;
+    });
   },
 
   // Windows and Linux draw their own window controls.

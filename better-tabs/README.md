@@ -32,6 +32,7 @@ No requirements. The mod runs no programs and reaches no network. It runs Herdr 
 - Program icons, a spinner while working, and a dot when blocked or done.
 - **Drag panel buttons** (Files, Changes and any you add) to reorder them, the same way.
 - **The hide button:** while a panel is open, its toolbar button shows an ×; click it to hide the panel. Clicking the button itself toggles the panel too.
+- **⋮ when the bar is narrow:** panel buttons that do not fit move behind ⋮ instead of vanishing. Click one in the menu to use it, drag it back out, or click its pin to bring it to the front of the toolbar.
 - Each space remembers which panel it had open.
 - Window controls where the system needs them.
 
@@ -44,6 +45,7 @@ No requirements. The mod runs no programs and reaches no network. It runs Herdr 
 | `tabs.max_width` | `170` | The widest a tab gets, in px. At least 60. |
 | `tabs.drag_delay` | `400ms` | How long a press must last before a tab can be dragged. |
 | `tabs.auto_name` | `true` | Tabs name themselves after what runs in them. `false` turns it off. |
+| `menu.width` | `240` | The width of the ⋮ menu, in px. At least 120. |
 
 ## Update
 

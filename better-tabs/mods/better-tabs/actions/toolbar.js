@@ -17,8 +17,19 @@ function arrangedActions(entries, preferences) {
     .sort((a, b) => (rank.get(a.id) ?? Infinity) - (rank.get(b.id) ?? Infinity));
 }
 
-export function toolbarActions(entries, preferences, limit) {
-  return arrangedActions(entries, preferences).slice(0, Math.max(0, limit));
+export function toolbarPartition(entries, preferences, limit) {
+  const visible = arrangedActions(entries, preferences).slice(0, Math.max(0, limit));
+  // Overflow is the complement, so actions stay reachable when the window is narrow.
+  const visibleIDs = new Set(visible.map((entry) => entry.id));
+  const overflow = entries
+    .filter((entry) => !visibleIDs.has(entry.id))
+    .sort(
+      (a, b) =>
+        String(a.label ?? a.id).localeCompare(String(b.label ?? b.id), undefined, {
+          sensitivity: "base",
+        }) || a.id.localeCompare(b.id),
+    );
+  return { visible, overflow };
 }
 
 /** Move an action to an insertion boundary, or the front when using Pin. */
