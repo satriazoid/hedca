@@ -44,6 +44,10 @@
 - [Branch PR](branch-pr/README.md)
 - [Branch Issue](branch-issue/README.md)
 
+### Board
+
+- [Board](board/README.md)
+
 ## 1. Better Changes - 2026
 
 > The Git panel: what changed, what is staged, what is unpushed.

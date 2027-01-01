@@ -311,7 +311,7 @@ test("Mod settings sits after Settings and opens Better Config, when it's instal
   assert.equal(notified, 1);
   const tree = footer.render();
   const ids = tree.nodes.map((n) => n.id).filter((id) => typeof id === "string");
-  assert.deepEqual(ids, ["settings", "mod-settings", "notes", "machine"]);
+  assert.deepEqual(ids, ["settings", "mod-settings", "notes", "board", "machine"]);
   assert.equal(tree.nodes.at(-1).id, "machine", "Add machine sits at the right end of the line");
   assert.notEqual(
     tree.nodes.at(-2).id,
@@ -324,6 +324,9 @@ test("Mod settings sits after Settings and opens Better Config, when it's instal
   find(tree, "notes").handlers.click({}, cx);
   assert.equal(h.overlays.at(-1).mod, "better-sidebar");
   assert.equal(h.overlays.at(-1).props.view, "notes");
+  find(tree, "board").handlers.click({}, cx);
+  assert.equal(h.commands.at(-1).name, "mod.open");
+  assert.equal(h.commands.at(-1).args.name, "board");
 });
 
 test("the panel toggle hides the right panel by click and key, and names what it will do", async () => {

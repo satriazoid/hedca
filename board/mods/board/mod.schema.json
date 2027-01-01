@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Board mod.json",
+  "description": "What Herdr reads from Board's mod.json, and the settings it takes.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "This file's schema, for editors."
+    },
+    "version": {
+      "type": "string",
+      "description": "The mod's version."
+    },
+    "title": {
+      "type": "string",
+      "description": "The mod's name, as Herdr shows it."
+    },
+    "place": {
+      "enum": ["left", "right", "top", "bottom", "none"],
+      "description": "Where Herdr first docks the mod. \"none\": only where a layout or another mod puts it."
+    },
+    "size": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Its first size, in pixels."
+    },
+    "focusable": {
+      "type": "boolean",
+      "description": "Lets pane.go give a shown copy the keyboard."
+    },
+    "overlay": {
+      "type": "object",
+      "description": "How mod.open shows it.",
+      "properties": {
+        "kind": { "enum": ["dialog", "popup", "window"] },
+        "frame": { "enum": ["none"], "description": "\"none\": no frame around it." },
+        "width": { "type": "number", "minimum": 0 },
+        "height": { "type": "number", "minimum": 0 }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Your changes. A setting left out uses its default.",
+      "additionalProperties": false,
+      "properties": {
+        "defaultColumns": {
+          "title": "Default columns",
+          "description": "The columns a fresh board starts with, in order.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "default": ["Todo", "In progress", "Done"]
+        },
+        "wipLimit": {
+          "title": "WIP limit",
+          "description": "The most cards a column may hold before its count turns red. 0: no limit.",
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "columnWidth": {
+          "title": "Column width",
+          "description": "The width of one column, in pixels.",
+          "type": "integer",
+          "minimum": 80,
+          "default": 260
+        }
+      }
+    }
+  }
+}

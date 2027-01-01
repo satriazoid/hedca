@@ -25,6 +25,13 @@
       ]
     },
     {
+      "title": "Board",
+      "filter": "board",
+      "mods": [
+        { "slug": "board", "title": "Board", "generated": true }
+      ]
+    },
+    {
       "title": "Layout",
       "mods": [{ "slug": "estro", "title": "Estro" }]
     }

@@ -77,6 +77,11 @@ export class Footer {
           [Icon("note", 15)],
         ),
       )
+      .child(
+        this.button("board", "Board", () => run("mod.open", { name: "board" }), t, [
+          Icon("board", 15),
+        ]),
+      )
       // The gap that puts Add machine at the right end of the line.
       .child(div().flex_1())
       .child(

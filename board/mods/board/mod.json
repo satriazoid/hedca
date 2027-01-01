@@ -1,0 +1,7 @@
+{
+  "$schema": "./mod.schema.json",
+  "version": "0.1.0",
+  "place": "none",
+  "title": "Board",
+  "overlay": { "kind": "dialog", "frame": "none", "width": 0.9, "height": 0.9 }
+}

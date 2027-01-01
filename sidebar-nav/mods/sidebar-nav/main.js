@@ -9,6 +9,7 @@ const FOLD = "sidebar-nav.folded";
 const LINKS = [
   ["automations", "Automations", "mods/sidebar-nav/automations.svg"],
   ["issues", "Issues", "mods/sidebar-nav/issues.svg"],
+  ["board", "Board", "mods/sidebar-nav/board.svg"],
   ["better-config", "Mod settings", "mods/sidebar-nav/settings.svg"],
 ];
 
