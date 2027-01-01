@@ -230,7 +230,7 @@ export default class Issues extends View {
     if (!s) return cx.notify();
     closeOverlay(this.overlay);
     run("space.select", { id: s.id });
-  },
+  }
 
   openIssue(i, { repo = this.repo, pr = this.tab === "prs" } = {}) {
     openOverlay({ mod: "issues", kind: "dialog", width: 0.86, height: 0.9, props: { issue: {
