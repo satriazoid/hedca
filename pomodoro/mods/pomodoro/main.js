@@ -147,8 +147,6 @@ export default class Pomodoro extends View {
       .gap(7)
       .items_center()
       .bg(t.chrome)
-      .border_b(1)
-      .border_color(t.border)
       .child(
         h_flex()
           .id("pomodoro-button")
@@ -164,7 +162,7 @@ export default class Pomodoro extends View {
           .hover((st) => st.bg(t.hover))
           .tooltip("Open Pomodoro")
           .on_click(() => this.openPanel())
-          .child(icon(13))
+          .child(icon(16).text_color(t.accent))
           .child(label),
       );
   }
