@@ -5,7 +5,7 @@
 export function toolbarPreferences(value) {
   const ids = (items) =>
     Array.isArray(items) ? [...new Set(items.filter((id) => typeof id === "string"))] : [];
-  return { order: ids(value?.order) };
+  return { order: ids(value?.order), hidden: ids(value?.hidden) };
 }
 
 function arrangedActions(entries, preferences) {
@@ -18,10 +18,13 @@ function arrangedActions(entries, preferences) {
 }
 
 export function toolbarPartition(entries, preferences, limit) {
-  const visible = arrangedActions(entries, preferences).slice(0, Math.max(0, limit));
+  const saved = toolbarPreferences(preferences);
+  // A hidden button stays out of the toolbar and of the overflow menu alike.
+  const pool = entries.filter((entry) => !saved.hidden.includes(entry.id));
+  const visible = arrangedActions(pool, saved).slice(0, Math.max(0, limit));
   // Overflow is the complement, so actions stay reachable when the window is narrow.
   const visibleIDs = new Set(visible.map((entry) => entry.id));
-  const overflow = entries
+  const overflow = pool
     .filter((entry) => !visibleIDs.has(entry.id))
     .sort(
       (a, b) =>
@@ -41,7 +44,7 @@ export function placeToolbarAction(entries, preferences, id, target = null, afte
     .filter((item) => item !== id);
   const index = target ? order.indexOf(target) : 0;
   order.splice(index < 0 ? order.length : index + (target && after ? 1 : 0), 0, id);
-  return { order };
+  return { order, hidden: saved.hidden };
 }
 
 /** Translate a before/after boundary into Herdr's one-based tab.move index. */

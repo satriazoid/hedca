@@ -357,9 +357,34 @@ test("toolbar actions keep their saved order and drop before or after each other
     plain(part.overflow).map((entry) => entry.id),
     ["a", "z"],
   );
-  assert.deepEqual(plain(h.toolbarPreferences({ order: ["x", "x", null], pinned: ["old"] })), {
-    order: ["x"],
-  });
+  assert.deepEqual(
+    plain(h.toolbarPreferences({ order: ["x", "x", null], pinned: ["old"] })),
+    { order: ["x"], hidden: [] },
+  );
+});
+
+test("hidden toolbar buttons stay out of the toolbar and the overflow", () => {
+  const h = harness();
+  const entries = [
+    { id: "z", label: "Zulu" },
+    { id: "b", label: "beta" },
+    { id: "a", label: "Alpha" },
+  ];
+  const part = h.toolbarPartition(entries, { order: [], hidden: ["b"] }, 3);
+  assert.deepEqual(plain(part.visible).map((entry) => entry.id), ["z", "a"]);
+  assert.deepEqual(plain(part.overflow).map((entry) => entry.id), []);
+  const wide = h.toolbarPartition(entries, { order: ["a"], hidden: ["b", "z"] }, 10);
+  assert.deepEqual(plain(wide.visible).map((entry) => entry.id), ["a"]);
+});
+
+test("a hidden toolbar button is not drawn in the toolbar", () => {
+  const h = harness();
+  h.data["better-tabs.toolbar"] = {
+    [JSON.stringify(["default", "main"])]: { order: [], hidden: ["changes"] },
+  };
+  const el = h.tabs.render(h.cx);
+  assert.ok(h.find(el, "action-files"));
+  assert.equal(h.find(el, "action-changes"), undefined);
 });
 
 test("dragging a toolbar action before another reorders the toolbar", () => {

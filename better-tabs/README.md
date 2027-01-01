@@ -31,7 +31,7 @@ No requirements. The mod runs no programs and reaches no network. It runs Herdr 
 - **Tabs name themselves** and keep up: an agent by its useful live title, or its name when the title is generic; a shell by its folder; another program by its name (Neovim). Your own names stay, and renaming a tab to nothing hands it back.
 - Program icons, a spinner while working, and a dot when blocked or done.
 - **Drag panel buttons** (Files, Changes and any you add) to reorder them, the same way.
-- **Panel buttons:** each button toggles its panel. Hiding a panel and showing it again is done from Better Sidebar's panel-toggle ⋮ menu, which lists every panel.
+- **Panel buttons:** each button toggles its panel. Better Sidebar's panel-toggle ⋮ menu shows or hides any of the toolbar buttons; a hidden button stays out of the toolbar and of the ⋮ overflow alike.
 - **⋮ when the bar is narrow:** panel buttons that do not fit move behind ⋮ instead of vanishing. Click one in the menu to use it, drag it back out, or click its pin to bring it to the front of the toolbar.
 - Each space remembers which panel it had open.
 - Window controls where the system needs them.
@@ -100,7 +100,7 @@ Without configuration, the toolbar offers Files and Changes when those layout no
 
 `rememberPanels` names the panel container and stack for per-space panel memory; `rememberPanels: false` turns it off.
 
-Your arrangement is saved per layout, by button ID, in shared state, and doesn't edit the layout file.
+Your arrangement and hidden buttons are saved per layout, by button ID, in shared state, and don't edit the layout file.
 
 ### Commands
 

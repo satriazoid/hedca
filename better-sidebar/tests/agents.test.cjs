@@ -371,7 +371,7 @@ test("the panel toggle hides the right panel by click and key, and names what it
   assert.equal(find(toggle.render(), "panel-toggle"), undefined, "no panel, no button");
 });
 
-test("the panel menu hides the open panel and shows a hidden one", () => {
+test("the panel menu shows and hides each toolbar button", () => {
   const h = harness("panel-menu");
   const menu = load(h, "views/panel-menu.js", "PanelMenu");
   menu.init({}, cx);
@@ -390,19 +390,25 @@ test("the panel menu hides the open panel and shows a hidden one", () => {
           },
         },
       },
-      { id: "panel", hidden: false, children: [{ id: "panel-body", active: "files", children: [{ id: "files" }, { id: "changes" }] }] },
     ],
   };
-  const tree = menu.render();
+  const scope = JSON.stringify(["default", "main"]);
+  let tree = menu.render();
   const rows = ["panel-menu-files", "panel-menu-changes"].map((id) => find(tree, id));
-  assert.ok(rows.every(Boolean), "a row per panel button");
+  assert.ok(rows.every(Boolean), "a row per toolbar button");
+  assert.equal(rows[0].nodes.length, 2, "a shown row carries its check");
+  assert.equal(rows[1].nodes.length, 2);
   assert.match(strings(tree), /Files/);
   assert.match(strings(tree), /Changes/);
+
   rows[0].handlers.click({}, cx);
-  assert.deepEqual(plain(h.commands[0]), { name: "layout.hide", args: { id: "panel" } });
-  rows[1].handlers.click({}, cx);
-  assert.deepEqual(plain(h.commands[1]), { name: "layout.select", args: { stack: "panel-body", child: "changes" } });
-  assert.deepEqual(plain(h.commands[2]), { name: "layout.show", args: { id: "panel" } });
+  assert.deepEqual(plain(h.live.shared["better-tabs.toolbar"]), { [scope]: { hidden: ["files"] } });
+  tree = menu.render();
+  assert.equal(find(tree, "panel-menu-files").nodes.length, 1, "a hidden row drops its check");
+  assert.equal(find(tree, "panel-menu-changes").nodes.length, 2, "the other button is untouched");
+
+  find(tree, "panel-menu-files").handlers.click({}, cx);
+  assert.deepEqual(plain(h.live.shared["better-tabs.toolbar"])[scope].hidden, []);
 });
 
 test("agent_name: title names a row by the terminal's live title, falling back to its tab's name", async () => {

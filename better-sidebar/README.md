@@ -89,7 +89,7 @@ The full-window demo above predates this footer alignment.
 
 The panel icon at the far right of the tab bar hides or shows the right panel without changing its selected view. It is dim while the panel is hidden. **Cmd+Shift+B** does the same once you merge `keys.json` (see Install).
 
-Beside it, a ⋮ opens the panel menu: one row per panel (Files, Changes, PRs, Issues, whatever the tab bar's Better Tabs block declares), with a check on the one that's open. Clicking a row hides that panel, or shows it when it isn't the open one.
+Beside it, a ⋮ opens the panel menu: one row per toolbar button (Files, Changes, PRs, Issues, whatever the tab bar's Better Tabs block declares), with a check on each one shown in the toolbar. Clicking a row hides that button from the toolbar, independently of the others; clicking it again shows it back.
 
 ### PR discovery and limits
 
