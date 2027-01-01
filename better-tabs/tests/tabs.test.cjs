@@ -243,6 +243,27 @@ test("new-tab button sits directly after the tabs", () => {
   );
 });
 
+test("the window-buttons view renders only the window controls, and the bar can leave them out", () => {
+  const win = () => ({ platform: "windows", buttons: true, maximized: false });
+  const only = harness({ view: "window-buttons" });
+  only.context.window = win;
+  const bar = only.tabs.render(only.cx);
+  assert.equal(only.find(bar, "window-buttons-bar"), bar);
+  assert.ok(only.find(bar, "minimize"));
+  assert.ok(only.find(bar, "maximize"));
+  assert.ok(only.find(bar, "close-window"));
+  assert.equal(only.find(bar, "tab-scroll"), undefined);
+  only.find(bar, "maximize").handlers.on_click({}, only.cx);
+  assert.equal(only.calls.at(-1).name, "window.maximize");
+
+  const main = harness({ buttons: [], windowButtons: false });
+  main.context.window = win;
+  assert.equal(main.find(main.tabs.render(main.cx), "maximize"), undefined);
+  const withButtons = harness({ buttons: [] });
+  withButtons.context.window = win;
+  assert.ok(withButtons.find(withButtons.tabs.render(withButtons.cx), "maximize"));
+});
+
 test("tab drag has a movement threshold, follows the pointer, and marks the insertion side", () => {
   const h = harness({ buttons: [] });
   let el = h.tabs.render(h.cx);

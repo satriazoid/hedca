@@ -185,6 +185,7 @@ export const tabBarMethods = {
   },
 
   render() {
+    if (this.config().view === "window-buttons") return this.renderWindowButtons(theme());
     const t = theme();
     const bar = h_flex()
       .id("better-tabs-root")
@@ -218,7 +219,7 @@ export const tabBarMethods = {
       })
       .child(this.renderTabList(t))
       .child(this.renderToolbar(t));
-    if (window()?.buttons) bar.children(this.windowButtons());
+    if (window()?.buttons && this.config().windowButtons !== false) bar.children(this.windowButtons());
     const preview = this.dragPreview(t);
     if (preview) bar.child(preview);
     return bar;
@@ -301,5 +302,21 @@ export const tabBarMethods = {
       ),
       this.simple("close-window", Icon("close", 13), "Close window", () => run("window.close")),
     ];
+  },
+
+  // The window controls alone, for a layout that puts other blocks before them.
+  renderWindowButtons(t) {
+    const bar = h_flex()
+      .id("window-buttons-bar")
+      .size_full()
+      .pr(10)
+      .gap(TAB_GAP)
+      .items_center()
+      .justify_end()
+      .bg(t.chrome)
+      .border_b(1)
+      .border_color(t.border);
+    if (window()?.buttons) bar.children(this.windowButtons());
+    return bar;
   },
 };

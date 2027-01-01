@@ -49,6 +49,7 @@ class Tabs extends View {
   }
 
   init(_props, cx) {
+    if (props()?.view === "window-buttons") return;
     this.settings = DEFAULT_SETTINGS;
     cx.spawn(async (cx) => {
       const { settings, problems } = await loadSettings("better-tabs", DEFAULT_SETTINGS);

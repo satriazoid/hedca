@@ -88,6 +88,7 @@
               "content": {
                 "mod": "better-tabs",
                 "props": {
+                  "windowButtons": false,
                   "rememberPanels": {
                     "container": "panel",
                     "stack": "panel-body"
@@ -175,6 +176,19 @@
               },
               "size": {
                 "px": 36
+              }
+            },
+            {
+              "id": "window-buttons",
+              "type": "block",
+              "content": {
+                "mod": "better-tabs",
+                "props": {
+                  "view": "window-buttons"
+                }
+              },
+              "size": {
+                "px": 100
               }
             }
           ],
