@@ -117,6 +117,7 @@ export const sidebarMethods = {
             }),
           ),
       )
+      .child(this.renderBranchMenu())
       .child(
         IconButton({
           id: "refresh",
@@ -146,6 +147,38 @@ export const sidebarMethods = {
     }
     this.refreshSpinning = false;
     cx.notify();
+  },
+
+  renderBranchMenu() {
+    const branches = this.branches ?? [];
+    return Menu({
+      id: "branch-menu",
+      open: this.branchMenuOpen,
+      focus: this.branchMenuFocus,
+      onOpenChange: (open, cx) => {
+        this.branchMenuOpen = open;
+        cx.notify();
+      },
+      trigger: IconButton({
+        id: "branch-trigger",
+        icon: "git-branch",
+        label: this.branch ? `Branch ${this.branch} — switch` : "Switch branch",
+      }),
+      children: [
+        MenuLabel("Switch branch"),
+        ...(branches.length
+          ? branches.map((b) =>
+              MenuOption({
+                id: `branch-${b.name}`,
+                icon: "git-branch",
+                label: b.name,
+                selected: b.current,
+                onClick: (cx) => this.switchBranch(b.name, cx),
+              }),
+            )
+          : [MenuLabel("No branches")]),
+      ],
+    });
   },
 
   renderMore() {
@@ -481,11 +514,13 @@ export const sidebarMethods = {
   renderHistory() {
     const list = v_flex().id("commit-list").flex_1().min_h(0).overflow_y_scrollbar().p(6);
     if (this.commitsError) return list.child(Message(this.commitsError, true));
-    if (!this.commits.length)
-      return list.child(
-        Message(this.commitsLoading || !this.root ? "Loading history…" : "No commits yet"),
-      );
     this.groupsDrawn = 0;
+    this.addStash(list);
+    if (!this.commits.length) {
+      if (!this.stash?.length)
+        list.child(Message(this.commitsLoading || !this.root ? "Loading history…" : "No commits yet"));
+      return list;
+    }
     const remote = this.committed;
     const more = this.commitsDone ? "" : "+";
     const local = this.branch ?? "HEAD";
@@ -539,6 +574,57 @@ export const sidebarMethods = {
       withMore: true,
     });
     return list;
+  },
+
+  addStash(list) {
+    const t = theme();
+    const stash = this.stash ?? [];
+    const collapsed = this.collapsed.has("stash");
+    list.child(
+      GroupHeader({
+        id: "group-stash",
+        label: "Stash",
+        count: stash.length || null,
+        collapsed,
+        divided: this.groupsDrawn++ > 0,
+        onClick: (cx) => this.toggleGroup("stash", cx),
+        action: TextButton({
+          id: "stash-new",
+          label: "Stash changes",
+          onClick: (cx) => this.stashAction("push", null, cx),
+        }),
+      }),
+    );
+    if (collapsed) return;
+    for (const entry of stash) {
+      list.child(
+        h_flex()
+          .id(`stash-${entry.ref}`)
+          .flex_none()
+          .px(8)
+          .py(5)
+          .gap(6)
+          .items_center()
+          .rounded(7)
+          .hover((s) => s.bg(t.hover))
+          .child(div().flex_1().min_w(0).truncate().child(entry.subject || entry.ref))
+          .child(div().flex_none().text_size(TEXT.caption).text_color(t.dim).child(entry.at ? timeAgo(entry.at) : ""))
+          .child(
+            TextButton({
+              id: `stash-apply-${entry.ref}`,
+              label: "Apply",
+              onClick: (cx) => this.stashAction("apply", entry.ref, cx),
+            }),
+          )
+          .child(
+            TextButton({
+              id: `stash-drop-${entry.ref}`,
+              label: "Drop",
+              onClick: (cx) => this.stashAction("drop", entry.ref, cx),
+            }),
+          ),
+      );
+    }
   },
 
   addCommits(list, { scope, label, count, commits, detail, withMore = false }) {
@@ -667,6 +753,23 @@ export const sidebarMethods = {
         }),
       );
     }
+    row
+      .child(
+        IconButton({
+          id: "commit-copy",
+          icon: "copy",
+          label: "Copy hash",
+          onClick: (cx) => this.copyText(commit.hash, cx),
+        }),
+      )
+      .child(
+        IconButton({
+          id: "commit-reset",
+          icon: "reset",
+          label: "Soft reset to this commit",
+          onClick: (cx) => this.softReset(commit.hash, cx),
+        }),
+      );
     return row;
   },
 

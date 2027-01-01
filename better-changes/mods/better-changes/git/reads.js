@@ -1,6 +1,6 @@
 // Reading from Git, with no view state: each function takes a `git(args)` runner
 // and returns plain data. Nothing here fetches, so it all reads the last fetch.
-import { changedFiles, parseLog, commitFiles, githubRepo } from "./model.js";
+import { changedFiles, parseLog, commitFiles, githubRepo, parseStash, parseBranches } from "./model.js";
 
 const NO_HELPERS = ["--no-renames", "--no-ext-diff", "--no-textconv"];
 const LOG_FORMAT = "--format=%H%x00%h%x00%an%x00%ae%x00%at%x00%s%x00%b%x1e";
@@ -142,4 +142,16 @@ export async function readCommitFiles(git, hash) {
     throw Error(numstat.stderr || names.stderr || "Cannot read commit");
   }
   return commitFiles(numstat.stdout, names.stdout);
+}
+
+export async function readStash(git) {
+  const list = await git(["stash", "list", "--format=%gd%x00%H%x00%s%x00%ct"]);
+  if (list.code !== 0) return [];
+  return parseStash(list.stdout);
+}
+
+export async function readBranches(git) {
+  const list = await git(["branch", "--format=%(HEAD)%00%(refname:short)"]);
+  if (list.code !== 0) return [];
+  return parseBranches(list.stdout);
 }

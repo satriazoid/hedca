@@ -63,6 +63,8 @@ class BetterChanges extends View {
     if (this.mode === "sidebar") setShared("better-changes.diff-layout", this.diffLayout);
     this.menuOpen = false;
     this.menuFocus = cx.focus_handle();
+    this.branchMenuOpen = false;
+    this.branchMenuFocus = cx.focus_handle();
     this.closed = new Set();
     this.collapsed = new Set(savedCollapsed());
     this.files = [];

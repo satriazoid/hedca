@@ -14,7 +14,7 @@ const strip = (source) =>
     .replace(/^export /gm, "");
 const read = (file) => strip(fs.readFileSync(`${dir}/${file}`, "utf8"));
 const MODEL_NAMES =
-  "conflictRows, changedFiles, fileTree, expandTabs, diffRows, splitDiffRows, firstChangedLine, parseLog, commitFiles, timeAgo, githubRepo";
+  "conflictRows, changedFiles, fileTree, expandTabs, diffRows, splitDiffRows, firstChangedLine, parseLog, parseStash, parseBranches, commitFiles, timeAgo, githubRepo";
 const model = new Function(`${read("git/model.js")}; return { ${MODEL_NAMES} };`)();
 const { panelCommands } = new Function(`${read("panel.js")}; return { panelCommands };`)();
 const syntax = new Function(`${read("syntax.js")}; return { languageOf, syntaxColors, tokenizeLine, WHOLE_FILE_LINES };`)();
@@ -212,6 +212,31 @@ test("stage and unstage move a file between the groups and keep it on disk", asy
   assert.equal(fs.readFileSync(`${root}/src/[new].txt`, "utf8"), "hello\n");
 });
 
+test("stash push and apply round-trip, and branch switch moves HEAD", async () => {
+  const { root } = repo();
+  execFileSync("git", ["branch", "topic"], { cwd: root });
+  fs.writeFileSync(`${root}/a.txt`, "dirty\n");
+  const { mod, cx } = load(root);
+  await cx.settle();
+  assert.equal(mod.stash.length, 0);
+  assert.ok(mod.branches.some((b) => b.name === "topic"));
+
+  mod.stashAction("push", null, cx);
+  await cx.settle();
+  assert.notEqual(fs.readFileSync(`${root}/a.txt`, "utf8"), "dirty\n");
+  assert.equal(mod.stash.length, 1);
+
+  mod.stashAction("apply", mod.stash[0].ref, cx);
+  await cx.settle();
+  assert.equal(fs.readFileSync(`${root}/a.txt`, "utf8").replaceAll("\r\n", "\n"), "dirty\n");
+  assert.equal(mod.stash.length, 1, "apply keeps the stash");
+
+  mod.switchBranch("topic", cx);
+  await cx.settle();
+  assert.equal(mod.branch, "topic");
+  assert.equal(fs.readFileSync(`${root}/a.txt`, "utf8").replaceAll("\r\n", "\n"), "dirty\n", "the dirty file carries across");
+});
+
 test("stage all and unstage all move every file and keep them on disk", async () => {
   const { root } = repo();
   fs.writeFileSync(`${root}/a.txt`, "changed\n");
@@ -294,6 +319,13 @@ test("diff rows expand tabs to the next four-column stop", () => {
   assert.equal(model.firstChangedLine(model.diffRows(["@@ -10,3 +20,3 @@", " ctx", "-gone", "+new"])), 21);
   assert.equal(model.firstChangedLine(model.diffRows(["@@ -7 +6 @@", "-gone"])), 7);
   assert.equal(model.firstChangedLine([]), 1);
+  assert.deepEqual(model.parseStash("stash@{0}\0abc123\0WIP on main\0" + "1700000000\0"), [
+    { ref: "stash@{0}", hash: "abc123", subject: "WIP on main", at: 1700000000 },
+  ]);
+  assert.deepEqual(model.parseBranches("*\0main\n \0topic\n"), [
+    { name: "main", current: true },
+    { name: "topic", current: false },
+  ]);
 });
 
 test("full-file diff rows expand tabs too", async () => {

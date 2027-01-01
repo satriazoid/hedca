@@ -314,6 +314,28 @@ export function parseLog(text) {
     });
 }
 
+// `git stash list` lines formatted as ref, hash, subject, unix time, NUL-separated.
+export function parseStash(text) {
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => {
+      const [ref, hash, subject, at] = line.split("\0");
+      return { ref, hash, subject: subject ?? "", at: Number(at) || 0 };
+    });
+}
+
+// `git branch` lines formatted as current marker, name, NUL-separated.
+export function parseBranches(text) {
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => {
+      const [mark, name] = line.split("\0");
+      return { name, current: mark.trim() === "*" };
+    });
+}
+
 // Combine `show --numstat -z` and `show --name-status -z` output for one commit.
 // Binary files report "-" counts. Status falls back to M when a path is missing.
 export function commitFiles(numstat, nameStatus) {

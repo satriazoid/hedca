@@ -1,6 +1,6 @@
 // The mod's Git state: following the repository, changing the index, history,
 // commit and amend. The reads themselves are in git-reads.js.
-import { spaces, panes, focused, exec, watchFolder, shared, setShared, checking } from "herdr";
+import { spaces, panes, focused, exec, watchFolder, shared, setShared, checking, notify, window } from "herdr";
 import {
   readStatus,
   readBranchAndRepo,
@@ -9,6 +9,8 @@ import {
   readBehind,
   readLog,
   readCommitFiles,
+  readStash,
+  readBranches,
 } from "./reads.js";
 
 // Reads must not take optional index locks or start fsmonitor helpers.
@@ -156,10 +158,14 @@ export const gitMethods = {
   async readSidebarState(git, context, cx) {
     const committed = await readCommitted(git, this.committed, this.settings.limits.files);
     const { branch, repo } = await readBranchAndRepo(git);
+    const stash = await readStash(git).catch(() => []);
+    const branches = await readBranches(git).catch(() => []);
     if (!this.isCurrent(context)) return;
     this.committed = committed;
     this.branch = branch;
     this.repo = repo;
+    this.stash = stash;
+    this.branches = branches;
     if (this.tab === "commit") this.loadCommits(cx);
   },
 
@@ -257,6 +263,8 @@ export const gitMethods = {
 
   resetCommits() {
     this.commits = [];
+    this.stash = [];
+    this.branches = [];
     this.remoteHead = null;
     this.behind = 0;
     this.commitsDone = false;
@@ -432,6 +440,69 @@ export const gitMethods = {
         this.refresh(cx);
         cx.notify();
       }
+    });
+  },
+
+  // One write at a time, like commit: failures keep the panel state and say why.
+  runWrite(args, cx, label, after = null) {
+    if (!this.root || this.busy || this.contextKey() !== this.context) return;
+    const { root, on, context } = this;
+    this.busy = true;
+    this.note = null;
+    cx.notify();
+    cx.spawn(async (cx) => {
+      try {
+        const result = await this.git(args, root, on);
+        if (result.code !== 0) throw Error((result.stderr || result.stdout).trim());
+        this.reload = Date.now();
+        setShared("better-changes.reload", { root, on: on ?? null, at: this.reload });
+        if (after && this.isCurrent(context)) after();
+      } catch (error) {
+        if (this.isCurrent(context)) {
+          this.note = `${label} failed: ${error.message}`;
+          notify({ title: "Better Changes", body: this.note });
+        }
+      } finally {
+        this.busy = false;
+        this.refresh(cx);
+        cx.notify();
+      }
+    });
+  },
+
+  stashAction(action, ref, cx) {
+    if (action === "push") this.runWrite(["stash", "push", "-m", "WIP from Better Changes"], cx, "Stash");
+    else this.runWrite(["stash", action, ref], cx, action === "apply" ? "Apply stash" : "Drop stash");
+  },
+
+  switchBranch(name, cx) {
+    this.branchMenuOpen = false;
+    if (!name || name === this.branch) return;
+    this.runWrite(["switch", name], cx, "Switch branch");
+  },
+
+  softReset(hash, cx) {
+    this.runWrite(["reset", "--soft", hash], cx, "Soft reset", () => {
+      this.selectedCommit = null;
+      this.commitToken++;
+    });
+  },
+
+  copyText(text, cx) {
+    cx.spawn(async () => {
+      try {
+        const platform = window()?.platform;
+        const [cmd, ...args] =
+          platform === "windows"
+            ? ["powershell", "-NoProfile", "-NonInteractive", "-Command", `Set-Clipboard -Value '${String(text).replaceAll("'", "''")}'`]
+            : ["sh", "-c", 'printf %s "$1" | pbcopy', "copy-hash", text];
+        const r = await exec(cmd, args);
+        if (r.code !== 0) throw new Error((r.stderr || r.stdout || "copy failed").trim());
+        this.note = "Copied to clipboard";
+      } catch (e) {
+        this.note = `Copy failed: ${e}`;
+      }
+      cx.notify();
     });
   },
 
