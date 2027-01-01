@@ -842,6 +842,10 @@ test("the sort menu sits beside New space, shows the choice, and remembers a pic
   const trigger = find(header, "space-sort");
   assert.ok(trigger, "the menu's button is in the header");
   assert.ok(find(header, "space-new"), "beside New space");
+  assert.notEqual(header.attributes.justify_between, undefined, "the expanded header spreads its buttons");
+  const collapsed = h.mod.header(h.colors, true);
+  assert.notEqual(collapsed.attributes.justify_center, undefined, "the collapsed header centers New space");
+  assert.equal(collapsed.attributes.justify_between, undefined);
   h.mod.sortOpen = true;
   const open = h.mod.header(h.colors, false);
   assert.match(text(find(open, "space-sort-menu-body")), /Sort spaces\s+Manual\s+Recent\s+Name/);
